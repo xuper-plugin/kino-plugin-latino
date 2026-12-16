@@ -176,6 +176,12 @@ export function resolveAheadNote() {
   return `resolveAhead: Kino ${contract.additiveFromApp["manifest.resolveAhead"]} or later may call resolve for a movie or an episode before the person presses play (after about 0.3 s on its title page), as a background call whose stream is checked as the player's own, and plays that answer if they press play within ${R.maxKeepMs / 60000} minutes, or until ${R.expiryMarginMs / 1000} s before its expiresInSeconds runs out when that comes first. resolve may thus run for titles nobody plays: it must not count a play, spend a quota or a trial, or open a page (if it does, leave the field out and export ${contract.prepare.export} to get ready instead). An older Kino ignores the field`;
 }
 
+/** What `"catalogLarge": true` gives (contract.manifest.catalogLarge, catalog.large), and what an older Kino does. */
+export function catalogLargeNote() {
+  const L = contract.catalog.large;
+  return `catalogLarge: Kino ${contract.additiveFromApp["manifest.catalogLarge"]} or later lets kino.catalog hold ${L.maxItems.toLocaleString("en-US")} items and ${L.maxDbBytes / 1048576} MiB (instead of ${contract.catalog.maxItems.toLocaleString("en-US")} and ${contract.catalog.maxDbBytes / 1048576} MiB), and refuses an upsert with limit while the device has less than ${L.minFreeBytes / 1048576} MiB free. An older Kino ignores the field: there the normal limits apply, so handle a limit error`;
+}
+
 /** The tracking consent line for [hosts], as the app's Tracking.consentLine builds it (`.invalid` placeholders left out). */
 export function trackingConsentLine(hosts) {
   const named = hosts.map((h) => (typeof h === "string" ? h : h.host)).filter((h) => h && !h.toLowerCase().endsWith(".invalid") && h.toLowerCase() !== "invalid");
@@ -541,6 +547,7 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
   // "resolveAhead": a drop is said loudly (the app only logs it); a true that stands is explained.
   warnings.push(...resolveAheadWarnings(rawManifest, m));
   if (m.resolveAhead) notes.push(resolveAheadNote());
+  if (m.catalogLarge === true) notes.push(catalogLargeNote());
   if (m.browser) {
     notes.push(m.browserPages
       ? "kino.browser.capture and kino.browser.page only work in the app (a hidden WebView); here they answer browser_unavailable, so test on a device. Kino never solves captchas: a page that asks to confirm a human is there answers blocked"
@@ -638,7 +645,7 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
     // apiVersion 23: what the slot is and is not, so the author does not count on more.
     const P = contract.playerSlot;
     const fixed = m.slot.elements.filter((e) => e.mode === "fixed").map((e) => e.id);
-    notes.push(`playerSlot: up to ${P.maxElements} elements over the video on a TV (never on a phone), shared with every other plugin (fixed first); ${P.exports.slot}(context) is called when the player opens (retried ${P.firstFrameRetries} times, ${P.firstFrameRetryMs / 1000} s apart, if it fails before the first answer) and again after each answer's refreshMs (${P.refreshMsFloor} to ${P.refreshMsCeiling} ms; no refreshMs, no refresh), never counting toward "No responde"; a press calls ${P.exports.action}({ id, context }) and does. A title Kino cannot share (18+, owned by no plugin) gets a bare context (live, foreign, device, lang, features: no kind, ref or title): read context.live. ${fixed.length ? `"${fixed.join('", "')}" ${fixed.length > 1 ? "are" : "is"} fixed: the person approves it with a red line, an update that adds one asks again, and they can switch the plugin off in Ajustes. ` : ""}On a live channel the elements marked overlay show only with the channel card and are reached with the Menu key, a press can only pause there, and only with the approved playerControl (a slot-only plugin cannot declare it); ${P.liveDropped.join(", ")} are dropped. Try it: node sdk/run.mjs <this folder> ${P.exports.slot} <ref> and node sdk/run.mjs <this folder> ${P.exports.action} <ref> <button id>`);
+    notes.push(`playerSlot: up to ${P.maxElements} elements over the video on the surfaces you list in slot.surfaces (${P.surfaces.values.join(", ")}; none = the TV only; surfaces needs apiVersion ${P.surfaces.apiVersion}), shared with every other plugin (fixed first); ${P.exports.slot}(context) is called when the player opens (retried ${P.firstFrameRetries} times, ${P.firstFrameRetryMs / 1000} s apart, if it fails before the first answer) and again after each answer's refreshMs (${P.refreshMsFloor} to ${P.refreshMsCeiling} ms; no refreshMs, no refresh), never counting toward "No responde"; a press calls ${P.exports.action}({ id, context }) and does. A title Kino cannot share (18+, owned by no plugin) gets a bare context (live, foreign, device, lang, features: no kind, ref or title): read context.live. ${fixed.length ? `"${fixed.join('", "')}" ${fixed.length > 1 ? "are" : "is"} fixed: the person approves it with a red line, an update that adds one asks again, and they can switch the plugin off in Ajustes. ` : ""}On a live channel the elements marked overlay show only with the channel card and are reached with the Menu key, a press can only pause there, and only with the approved playerControl (a slot-only plugin cannot declare it); ${P.liveDropped.join(", ")} are dropped. Try it: node sdk/run.mjs <this folder> ${P.exports.slot} <ref> and node sdk/run.mjs <this folder> ${P.exports.action} <ref> <button id>`);
     if (m.apiVersion < P.apiVersion) notes.push(`playerSlot needs apiVersion ${P.apiVersion}`);
   }
   if ((m.capabilities || []).includes(contract.kinoRoom.capability)) {
@@ -649,7 +656,7 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
   if ((m.capabilities || []).includes(contract.kinoJobs.capability)) {
     // Task 8q: what a job is and is not, so the author keeps its result in storage and its screens read it.
     const J = contract.kinoJobs;
-    notes.push(`schedule: Kino runs job(ctx) in the background for ${(m.jobs || []).map((j) => j.id).join(", ")}, only once the person turns that job on (each starts off), at most every ${J.manifest.minEveryMin} min, ${J.limits.runTimeoutMs / 1000} s, ${J.limits.maxFetches} requests, ${J.limits.maxResponseBytes / (1024 * 1024)} MB of answers and ${J.limits.maxStorageWriteBytes / 1024} KB of storage per run, ${J.limits.maxRunsPerDay} runs a day; its answer is never read and it draws nothing: keep the result in kino.storage and read it when your screen opens. ${J.forbiddenApis.join(", ")} reject with not_allowed in a job. The person may refuse it or switch it off: work without it. Try it: node sdk/run.mjs <this folder> job ${(m.jobs || [])[0]?.id ?? "<id>"}`);
+    notes.push(`schedule: Kino runs job(ctx) in the background for ${(m.jobs || []).map((j) => j.id).join(", ")}, only once the person turns that job on (each starts off), at most every ${J.manifest.minEveryMin} min, ${J.limits.runTimeoutMs / 1000} s, ${J.limits.maxFetches} requests, ${J.limits.maxResponseBytes / (1024 * 1024)} MB of answers and ${J.limits.maxStorageWriteBytes / 1024} KB of storage per run, ${J.limits.maxRunsPerDay} runs a day; its answer is never read and it draws nothing: keep the result in kino.storage and read it when your screen opens. ${J.forbiddenApis.join(", ")} reject with not_allowed in a job (kino.theme resolves { applied: false, error: "not_allowed" } instead). The person may refuse it or switch it off: work without it. Try it: node sdk/run.mjs <this folder> job ${(m.jobs || [])[0]?.id ?? "<id>"}`);
   }
   if ((m.capabilities || []).includes(contract.kinoShared.capability)) {
     // Task 8q-2: what kino.shared is and is not, so the author validates what another device wrote and keeps secrets out.
@@ -707,6 +714,18 @@ export async function validate(dirArg, { run = null, args = [], config = {}, rep
   const slotApi = contract.playerSlot.apiVersion;
   if (m.apiVersion < slotApi && declared.slot !== undefined) {
     notes.push(`"slot" needs apiVersion ${slotApi} (Kino ${contract.apiVersionFromApp[String(slotApi)]}): at apiVersion ${m.apiVersion} Kino ignores it. To offer it to newer Kinos without cutting older ones off, put it in "enhancements": { "${slotApi}": { "capabilities": ["playerSlot"], "slot": { … } } }`);
+  }
+  // apiVersion 38 slot.surfaces: Kino ignores a bad one silently (the TV only), so the build says it.
+  {
+    const SP = contract.playerSlot.surfaces;
+    const own = declared.slot?.surfaces;
+    const viaEnh = declared.enhancements?.[String(SP.apiVersion)]?.slot?.surfaces;
+    const raw = viaEnh !== undefined ? viaEnh : own;
+    if (raw !== undefined) {
+      if (!Array.isArray(raw)) warnings.push(`slot.surfaces must be an array of ${SP.values.join(", ")}: Kino ignores it and draws the slot on the TV only`);
+      else for (const v of raw) if (!SP.values.includes(v)) warnings.push(`slot.surfaces "${v}" is not one of ${SP.values.join(", ")}: Kino ignores it`);
+      if (viaEnh === undefined && m.apiVersion < SP.apiVersion) warnings.push(`slot.surfaces is ignored below apiVersion ${SP.apiVersion}: the slot is drawn on the TV only. Put it in "enhancements": { "${SP.apiVersion}": { "slot": { … } } } or raise apiVersion`);
+    }
   }
   // The screen as written: the newest enhancement that carries one, else the manifest's own.
   const declaredScreen = [...m.enhancementsApplied].reverse().map((k) => declared.enhancements?.[String(k)]?.screen).find((s) => s !== undefined) ?? declared.screen;
