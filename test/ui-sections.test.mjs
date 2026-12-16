@@ -12,7 +12,7 @@ import { fakeKino } from "./helpers/fakeKino.mjs";
 const RESOLVER = "xuper-plugin/kino-plugin-kino-resolver";
 const installed = { [RESOLVER]: true };
 const check = (tree) => checkScreenTree(tree, "es", undefined, { apiVersion: 35 });
-afterEach(() => { resetHome(); clearTreeCache(); delete globalThis.kino; });
+afterEach(() => { resetHome(); clearTreeCache(); globalThis.kino = undefined; }); // not `delete`: it would remove test/preload.mjs's supporter hook
 
 test("a kind section is its tab's rows after the history of that kind; Series has no mood tiles", () => {
   const m = sectionData(full(), "kind.m");

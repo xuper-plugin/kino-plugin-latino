@@ -18,7 +18,7 @@ import { SOURCES } from "./sources/index.js";
 import { healthLine, readHealth } from "./health.js";
 import { HOME_ROWS, buildRows, browsePage, searchWithin, searchSites, sectionPage, categoryTiles, dress } from "./catalog.js";
 import { parseSiteRef, tmdbIdFor, sitePost, sitePostResult, siteContext } from "./match.js";
-import { t } from "./i18n.js";
+import { t, langOf } from "./i18n.js";
 import { missingSeasons, markEpisodes } from "./availability.js";
 import { callDeadline } from "./util/time.js";
 import { clearPrefs } from "./panel/state.js";
@@ -29,6 +29,7 @@ import { menuView, fromOf } from "./ui/menu.js";
 import { sectionTree } from "./ui/section.js";
 import { isHomeTick, HOME_TICK, HOME_RETRY, nextHomeGen } from "./ui/home.js";
 import { readHome, homeStale, loadHome } from "./data/home.js";
+import { isSupporter, enter, paywallView, BLOCKED, KOFI, CAFECITO } from "./paywall.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
 
 const getKino = () => globalThis.kino;
@@ -50,6 +51,7 @@ const RESOLVE_RESERVE_MS = 10000;
 /** `search(query)`: TMDB's movies and series; inside a "Ver más" page (scopedSearch), that page's titles. */
 export async function search(query) {
   const kino = getKino();
+  if (!isSupporter()) return [];
   const q = typeof query === "string" ? query : (query && query.q) || "";
   if (query && typeof query === "object" && query.within) {
     const dl = callDeadline(kino, "scopedSearch");
@@ -112,6 +114,7 @@ async function guardAfter(kino, ms) {
 
 export async function home() {
   const kino = getKino();
+  if (!isSupporter()) return [];
   const settings = readSettings(kino);
   if (!settings.homeRows) return [];
   const saved = savedHome(kino);
@@ -244,6 +247,7 @@ async function contextFor(kino, ref, untilMs) {
 /** `resolve(ref)`: one Stream in the person's language with its other copies as lazy alternatives. */
 export async function resolve(ref) {
   const kino = getKino();
+  if (!isSupporter()) throw kino.error("permission_denied", "Latino opens from its screen first", { userMessage: langOf(kino) === "en" ? BLOCKED.en : BLOCKED.es });
   const r = String(ref || "");
   if (r.startsWith("x|")) return resolveLazy(kino, r);
   const dl = callDeadline(kino, "resolve");
@@ -278,6 +282,8 @@ export async function screen(ctx) {
   await null;
   const c = ctx && typeof ctx === "object" ? ctx : {};
   if ((c.route && c.route.name === "settings") || !(c.installed && c.installed[RESOLVER_REPO])) return standard().screen(c);
+  // Ajustes and the resolver's install gate (above) stay open to everyone; the welcome blocks the catalog until "Ingresar".
+  if (!isSupporter()) return paywallView(c);
   // a section name that is none (a stale state) is the first section, never a loading screen with no end
   const section = isSection((c.state || {}).section) ? c.state.section : "home";
   if (section === "menu") return menuView(c);
@@ -306,7 +312,14 @@ export async function screenEvent(ev) {
   const state = e.state || {};
   try {
     switch (name) {
+      case "pwKofi":
+      case "pwCafecito": // voluntary support: the site opens through Kino's link sheet
+        return { go: { url: { href: name === "pwKofi" ? KOFI : CAFECITO, title: "Latino" } } };
+      case "pwEnter": // no payment required: the welcome is only an invitation
+        if (!isSupporter()) enter();
+        return screenEvent({ ...e, name: "open" });
       case "open":
+        if (!isSupporter()) return { state: {}, focus: "pwEnter" }; // the welcome: the TV opens on Ingresar, not on the Close
         return { state: { homeLoad: homeStale(), homeFailed: false } };
       case HOME_TICK:
         try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
