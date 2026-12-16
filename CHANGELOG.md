@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.0
+
+- Cine interface on phone and TV, like MegaVideo: Top 10, «¿Qué te provoca?», title logos and "Ver más" cards (SDK to API 40)
+- Welcome/support screen (Ko-fi / Cafecito) that blocks home, search, play and live sports until "Ingresar"
+- IMDb trailer on the title page
+- The Home snapshot now carries imdb ids, logos and the Top 10
+
+## 2.6.14
+
+- Installs Kino Resolver together with the plugin (bundles) (apiVersion 31)
+
 ## 2.6.13
 
 - The catalog door also lists a series' episodes, for the author's other plugins (std 1.10.1)

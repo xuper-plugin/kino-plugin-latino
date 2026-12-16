@@ -1,7 +1,7 @@
 {
   "id": "latino",
   "name": "Latino",
-  "version": "2.6.14",
+  "version": "2.7.0",
   "apiVersion": 31,
   "recommends": [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -48,6 +48,7 @@
     "seriesflixhd.best",
     "embed69.org",
     "mg.homelabx.qzz.io",
+    "image.tmdb.org",
     "zoowomaniacos.org",
     "goodstream.one",
     "*.goodstream.one",
@@ -384,7 +385,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "256d04b2c75966aabac0cc330b513326506731bf70d689fe27cf10db574140b75e0faa1f029a0023f9c9f4c4f1f860feec220e701d6becac06e068c0e7544402"
+    "value": "a45a65be82b348da484dbf689c72112f940852b114a7a7830564458ad50a2790cd83fcaabe379bf3686c5c70d115f2236eff73d44c6aa7d1ffc70030c1334a08"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver",

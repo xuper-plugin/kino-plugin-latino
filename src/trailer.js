@@ -3,7 +3,7 @@ import { localIds } from "./data/home.js";
 import { parseSiteRef, tmdbIdFor } from "./match.js";
 
 const TT = /^tt\d{5,10}$/;
-const MATCH_MS = 6000; // a site title's TMDB match gets this long; Kino ends the whole call at 10 s
+const MATCH_MS = 4000; // a site title's TMDB match gets this long; Kino ends the whole call at 10 s
 
 async function lookup(ref) {
   const kino = globalThis.kino;
