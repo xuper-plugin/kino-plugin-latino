@@ -8,7 +8,6 @@ const isEs = () => langOf() !== "en";
 
 export const KOFI = "https://ko-fi.com/xuperplugins";
 export const CAFECITO = "https://cafecito.app/xuperpluginx";
-export const BLOCKED = { es: "Abre Latino desde el menú de Kino para empezar.", en: "Open Latino from Kino's menu to start." };
 
 /** Whether the person already went past the welcome. */
 let session = false; // "Ingresar" when storage fails: the person still gets in for this session

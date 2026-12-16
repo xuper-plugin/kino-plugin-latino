@@ -29,7 +29,7 @@ import { menuView, fromOf } from "./ui/menu.js";
 import { sectionTree } from "./ui/section.js";
 import { isHomeTick, HOME_TICK, HOME_RETRY, nextHomeGen } from "./ui/home.js";
 import { readHome, homeStale, loadHome } from "./data/home.js";
-import { isSupporter, enter, paywallView, BLOCKED, KOFI, CAFECITO } from "./paywall.js";
+import { isSupporter, enter, paywallView, KOFI, CAFECITO } from "./paywall.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
 
 const getKino = () => globalThis.kino;
@@ -247,7 +247,7 @@ async function contextFor(kino, ref, untilMs) {
 /** `resolve(ref)`: one Stream in the person's language with its other copies as lazy alternatives. */
 export async function resolve(ref) {
   const kino = getKino();
-  if (!isSupporter()) throw kino.error("permission_denied", "Latino opens from its screen first", { userMessage: langOf(kino) === "en" ? BLOCKED.en : BLOCKED.es });
+  // No welcome gate here: Latino needs no catalog download, so a title opened from Kino's own pages plays right away.
   const r = String(ref || "");
   if (r.startsWith("x|")) return resolveLazy(kino, r);
   const dl = callDeadline(kino, "resolve");

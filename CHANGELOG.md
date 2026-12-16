@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1
+
+- Fetches from any public https host ("fetchHosts": "any"): a source that moves domain no longer asks for each new host
+- Seriesflix moved to seriesflixhd.homes and PelisPlusHD to ww6.pelisplushd.to
+- Playing no longer needs the welcome first: a title opened from Kino's own pages (Continuar viendo, other plugins) plays right away; home, search and live sports still wait for "Ingresar"
+
 ## 2.7.0
 
 - Cine interface on phone and TV, like MegaVideo: Top 10, «¿Qué te provoca?», title logos and "Ver más" cards (SDK to API 40)

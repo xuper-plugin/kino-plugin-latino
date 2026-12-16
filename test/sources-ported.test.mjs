@@ -63,7 +63,7 @@ const PL_MOVIE = `<title>Ver El club de la pelea (1999) Online Latino HD - Pelis
 test("pelisplus: relative result links are followed on the site, an exact title only, and the page's year settles it", async () => {
   const f = routes([[/\/search\?s=/, PL_SEARCH], [/\/pelicula\/el-club-de-la-pelea$/, PL_MOVIE]]);
   const e = await pelisplus.list(FIGHT, ctx(f.kino));
-  assert.deepEqual(f.calls.map((c) => c.url), ["https://pelisplushd.la/search?s=El%20club%20de%20la%20pelea", "https://pelisplushd.la/pelicula/el-club-de-la-pelea"]);
+  assert.deepEqual(f.calls.map((c) => c.url), ["https://ww6.pelisplushd.to/search?s=El%20club%20de%20la%20pelea", "https://ww6.pelisplushd.to/pelicula/el-club-de-la-pelea"]);
   assert.deepEqual(e.filter((x) => x.server !== "streamtape").map((x) => [x.lang, x.server]), [["lat", "streamwish"], ["lat", "voe"]]);
 });
 

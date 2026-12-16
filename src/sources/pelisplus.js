@@ -8,9 +8,9 @@ import { slugify } from "../util/slug.js";
 export const id = "pelisplus";
 export const name = "PelisPlusHD";
 export const kinds = ["movie", "tv"];
-export const HOSTS = ["pelisplushd.la", "www.pelisplushd.la"];
+export const HOSTS = ["ww6.pelisplushd.to", "pelisplushd.la", "www.pelisplushd.la"];
 
-const SITE = "https://pelisplushd.la";
+const SITE = "https://ww6.pelisplushd.to";
 export const ORIGIN = SITE;
 const HEADERS = { Referer: SITE + "/", "Accept-Language": "es-MX,es;q=0.9" };
 const MAX_SEARCHES = 2;

@@ -53,12 +53,12 @@ test("hosts audit: the wildcard rule is exact (the apex is not covered by *.x)",
   assert.equal(covered("notarchive.org"), false);
 });
 
-test("manifest: no fetchHosts \"any\" (Kino 0.9.54 never had it, so 1.0.3 never held the grant); the explicit hosts list is the contract", () => {
-  assert.equal("fetchHosts" in manifest, false);
-  assert.equal(fetchAnyHost(manifest), false, "the kit sees no request for the grant");
+test("manifest: fetchHosts \"any\" (2.7.1), so a source that moves domain needs no new host prompt; the hosts list stays for Kinos without the grant", () => {
+  assert.equal(manifest.fetchHosts, "any");
+  assert.equal(fetchAnyHost(manifest), true);
   const checked = validateManifest(readFileSync(new URL("../kino-plugin.json", import.meta.url), "utf8"));
   assert.notEqual(checked.ok, false, checked.message);
-  assert.notEqual((checked.manifest || checked).fetchHostsAny, true);
+  assert.equal((checked.manifest || checked).fetchHostsAny, true);
   assert.ok(hostEntries.length > 30);
 });
 

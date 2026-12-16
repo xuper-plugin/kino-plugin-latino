@@ -1,7 +1,7 @@
 {
   "id": "latino",
   "name": "Latino",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "apiVersion": 31,
   "recommends": [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -42,6 +42,7 @@
     "cinecalidad.vg",
     "www3.seriesmetro.net",
     "seriesmetro.net",
+    "seriesflixhd.homes",
     "seriesflixhd.boats",
     "seriesflixhd.pw",
     "seriesflixhd.casa",
@@ -96,6 +97,7 @@
     "*.nupload.me",
     "nupload.my",
     "*.nupload.my",
+    "ww6.pelisplushd.to",
     "www.pelisplushd.la",
     "pelisplushd.la",
     "pelispanda.org",
@@ -120,6 +122,7 @@
     "channels",
     "screen"
   ],
+  "fetchHosts": "any",
   "streamHosts": "any",
   "categories": [
     "movies",
@@ -385,7 +388,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "5f10bf958c3441701c0ce3388b147358ec2da280d9e8df04711e6ab91805b61c9a8285d6fd5f32e381d62234ac817e54998b18a56f1fecc546a4dcb6336f740b"
+    "value": "25ca6c39df1c7e47cebce7a01eeaeae48ce0775ced919d57399a1056864ed3736484b900f6035d66fae3ae970667cd1850cd102b7578c1fbc16378ade5b2f30f"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver",

@@ -96,8 +96,8 @@ test("the internal retry option never reaches kino.fetch", async () => {
 });
 
 test("an undeclared host is refused locally (host_not_allowed, local), never fetched, never counted", async () => {
-  // Latino does not ask for fetchHosts "any": the kit's kino has no grant, only the declared hosts.
-  const { kino, calls } = fakeKino({ fetch: async () => ({ status: 200, body: "" }) });
+  // Without the fetchHosts "any" grant (an older Kino, or not approved) only the declared hosts are reached.
+  const { kino, calls } = fakeKino({ fetch: async () => ({ status: 200, body: "" }), extra: { fetchAnyHost: false } });
   const req = makeRequester(kino, { budget: 5, deadline: far() });
   await assert.rejects(req("https://sv3.rotating.example/x"), (e) => e.code === "host_not_allowed" && e.local === true);
   await assert.rejects(req("not a url"), (e) => e.code === "host_not_allowed" && e.local === true);
@@ -106,7 +106,7 @@ test("an undeclared host is refused locally (host_not_allowed, local), never fet
 });
 
 test("declared hosts pass: exact entries and *.x subdomains, never a look-alike", async () => {
-  const { kino, calls } = fakeKino({ fetch: async () => ({ status: 200, body: "" }) });
+  const { kino, calls } = fakeKino({ fetch: async () => ({ status: 200, body: "" }), extra: { fetchAnyHost: false } });
   const req = makeRequester(kino, { budget: 5, deadline: far() });
   await req("https://voe.sx/e/abc");
   await req("https://delivery.voe.sx/x");

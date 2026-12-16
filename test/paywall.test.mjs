@@ -25,11 +25,11 @@ test("Ingresar lets the person in at once, with no request", async () => {
   assert.doesNotMatch(JSON.stringify(await screen({ state: {}, device: "phone", installed })), /"pwEnter"/, "the welcome is gone");
 });
 
-test("before Ingresar: home and search are empty, resolve points to the screen", async () => {
+test("before Ingresar: home and search are empty, but resolve still plays (no catalog to download)", async () => {
   setup();
   assert.deepEqual(await home(), []);
   assert.deepEqual(await search("peli"), []);
-  await assert.rejects(() => resolve("m:1"), (e) => /Abre Latino desde el menú de Kino/.test(e.userMessage || e.message));
+  await assert.rejects(() => resolve("not-a-ref"), (e) => e.code !== "permission_denied");
 });
 
 test("the welcome passes the SDK check, phone and TV: voluntary support, Ko-fi, Cafecito, QR on TV, and Ingresar", async () => {
