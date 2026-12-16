@@ -4,7 +4,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { checkScreenTree, countNodes } from "../sdk/screen.mjs";
 import { sectionData, sectionView, seenView, sectionTree, clearTreeCache } from "../src/ui/section.js";
-import { resetHome, readHome, loadHome, homeStale } from "../src/data/home.js";
+import { resetHome, readHome, loadHome, homeStale, limits } from "../src/data/home.js";
 import * as plugin from "../src/plugin.js";
 import { ctx, ON, nodes, card, row, range, full, snapshotFiles, snapshotKino } from "./helpers/cine.mjs";
 import { fakeKino } from "./helpers/fakeKino.mjs";
@@ -73,7 +73,7 @@ test("Review Focus 2: a snapshot with 25 rows of 24 titles per tab stays well un
     assert.ok(countNodes(r.tree) < 560, `${k} ${device} ${caps ? "caps" : "nocaps"}: ${countNodes(r.tree)}`);
     if (device === "tv" && caps) console.log(`big snapshot, ${k} tv: ${countNodes(r.tree)} nodes`);
   }
-  assert.ok(data.rows.filter((r) => r.id !== "top10").length <= 8);
+  assert.ok(data.rows.filter((r) => r.id !== "top10").length <= 10);
 });
 
 test("the real snapshot files: loaded, every section a valid tree, node counts measured", async () => {
@@ -202,4 +202,42 @@ test("a stale draw (the history moved) asks for a load once, not while a load or
   assert.ok((await plugin.screen(c({}))).every);
   assert.ok((await plugin.screen(c({ homeLoad: true }))).every);
   assert.ok(!(await plugin.screen(c({ homeFailed: true }))).every);
+});
+
+test("the kept copy: UTF-8 bytes under the cap with the real snapshot, a TTL, no `fresh`, all of Inicio's rows, and std's unused tab copies removed", async () => {
+  const base = snapshotKino().kino;
+  const sets = [];
+  const set = (k, v, o) => { sets.push([k, o]); return base.storage.set(k, v, o); };
+  const kino = { ...base, storage: { get: (k) => base.storage.get(k), set, remove: (k) => base.storage.remove(k) } };
+  globalThis.kino = kino;
+  for (const k of ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab", "std:inflight"]) set(k, "x".repeat(10));
+  const d = await loadHome();
+  const text = kino.storage.get("ui1:home");
+  assert.ok(Buffer.byteLength(text) <= 70000 && Buffer.byteLength(text) <= limits.maxBytes, "bytes " + Buffer.byteLength(text));
+  console.log(`kept copy: ${Buffer.byteLength(text)} bytes`);
+  assert.ok(sets.find(([k]) => k === "ui1:home")[1].ttlMs > 0, "ttlMs");
+  assert.ok(!text.includes('"fresh"') && !text.includes('"seen"'));
+  for (const k of ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"]) assert.equal(kino.storage.get(k), null, k);
+  assert.equal(kino.storage.get("std:inflight"), "xxxxxxxxxx", "nothing else of std is touched");
+  assert.equal(d.rows.filter((r) => r.id !== "seen").length, 10, "Inicio keeps its ten snapshot rows");
+  resetHome();
+  const back = readHome();
+  assert.equal(back.rows.length, d.rows.length);
+  assert.equal(back.fresh.length, d.fresh.length, "fresh is rebuilt from the rows");
+  assert.deepEqual(back.m.rows.map((r) => r.id), d.m.rows.map((r) => r.id));
+});
+
+test("loadHome settles inside its budget when the network hangs (Kino cuts an event at 20 s): it throws, so the Retry banner shows", async () => {
+  const hang = () => new Promise(() => {}); // never answers, ignores timeoutMs
+  const { kino } = fakeKino({ fetch: hang, extra: { sleep: (ms) => new Promise((r) => setTimeout(r, ms)) } });
+  globalThis.kino = kino;
+  const saved = limits.loadMs;
+  limits.loadMs = 1200;
+  try {
+    const t = Date.now();
+    const tick = await plugin.screenEvent({ name: "homeTick", state: { homeLoad: true }, device: "phone" });
+    const took = Date.now() - t;
+    assert.deepEqual(tick.state, { homeLoad: false, homeFailed: true, homeForce: false });
+    assert.ok(took < 2500, "took " + took);
+  } finally { limits.loadMs = saved; }
 });

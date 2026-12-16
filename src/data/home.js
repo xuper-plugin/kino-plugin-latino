@@ -12,7 +12,7 @@ import { snapshotUrl, snapshotRows, SNAPSHOT_TIMEOUT_MS } from "../std/index.js"
 import { recentOf } from "../std/model.js";
 import { sectionPage } from "../catalog.js";
 import { readSettings } from "../settings.js";
-import { callDeadline } from "../util/time.js";
+import { within } from "../util/time.js";
 
 const getKino = () => globalThis.kino;
 const REPO = "xuper-plugin/kino-plugin-latino";
@@ -20,11 +20,16 @@ const KEY = "ui1:home";
 const SEEN_KEY = "recent1"; // the standard screen's "played" list (resolve notes it); the history is read from it
 const MAX_AGE_MS = 3 * 60 * 60 * 1000; // the snapshot is rewritten every 6 h: a copy older than this is read again
 const TABS = [["inicio", "home"], ["peliculas", "m"], ["series", "s"]]; // snapshot tab, HomeData part
-const ROWS_MAX = 7; // rows of a tab besides the Top 10 (a TV card is a node: the tree stays well under Kino's 600)
+const ROWS_MAX = 10; // rows of a tab besides the Top 10 (a TV card is a node: the tree stays well under Kino's 600)
 const ITEMS_MAX = 12; // titles of a row
 const FRESH_MAX = 8;
-/** The kept copy's size limit (kino.storage holds 256 KB for the whole plugin, the standard screen's tabs included). */
-export const limits = { maxChars: 125000 };
+const KEEP_TTL_MS = 7 * 24 * 3600 * 1000;
+// limits.loadMs: one budget for the whole load: Kino cuts an event at 20 s, and a cut load would never reach the Retry banner
+const LIVE_MIN_MS = 3000; // the live section page is not tried with less than this left
+/** The kept copy's size limit in UTF-8 BYTES (kino.storage holds 256 KB for the whole plugin; cards are kept once, by id). */
+export const limits = { maxBytes: 70000, loadMs: 17000 };
+// the standard screen's tab copies (src/std/index.js: SNAP_PREFIX + tab, TAB_KEY): this screen no longer reads them, so they go
+const OLD_STD_KEYS = ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"];
 
 let memo = /** @type {any} */ (null);
 
@@ -47,7 +52,6 @@ function cardOf(it) {
   if (it.rating !== undefined) c.rating = it.rating;
   if (it.year !== undefined) c.year = it.year;
   if (it.ids && (it.ids.tmdb || it.ids.imdb)) c.ids = { ...(it.ids.tmdb ? { tmdb: it.ids.tmdb } : {}), ...(it.ids.imdb ? { imdb: it.ids.imdb } : {}) };
-  if (it.lang) c.lang = it.lang;
   if (it.adult === true) c.adult = true; // Kino shows it only while the 18+ code is unlocked
   return c;
 }
@@ -69,10 +73,15 @@ function slim(rows, maps) {
     }).filter(Boolean);
     if (items.length) out.push({ id: String(r.id), title: String(r.title || ""), ...(r.titleEn ? { titleEn: String(r.titleEn) } : {}), ...(r.ref ? { ref: String(r.ref) } : {}), items });
   }
+  return { rows: out, fresh: freshOf(out) };
+}
+
+/** The first titles with a backdrop of [rows] (the hero's fallback). */
+function freshOf(rows) {
   const seen = new Set();
   const fresh = [];
-  for (const c of out.flatMap((r) => r.items)) if (c.backdrop && !seen.has(c.id) && fresh.length < FRESH_MAX) { seen.add(c.id); fresh.push(c); }
-  return { rows: out, fresh };
+  for (const c of rows.flatMap((r) => r.items)) if (c.backdrop && !seen.has(c.id) && fresh.length < FRESH_MAX) { seen.add(c.id); fresh.push(c); }
+  return fresh;
 }
 
 /** The history's row (the titles played, newest first, that are on the screens), or []. */
@@ -88,11 +97,31 @@ export function readHome() {
   if (memo) return memo;
   try {
     const t = getKino().storage.get(KEY);
-    const d = t ? JSON.parse(t) : null;
-    if (d && Array.isArray(d.rows) && d.m && d.s) memo = d;
+    const d = t ? unpack(JSON.parse(t)) : null;
+    if (d) memo = d;
   } catch { /* no copy */ }
   return memo;
 }
+
+/** The kept form: the cards once, by id, and each row as a list of ids; no history row, no `fresh` (both are rebuilt on read). */
+function pack(data, cut = 0) {
+  const c = {};
+  const rows = (l) => l.filter((r, i) => r.id !== "seen" && (!cut || r.id === "top10" || i < cut)).map(({ items, ...rest }) => {
+    for (const x of items) c[x.id] = x;
+    return { ...rest, ids: items.map((x) => x.id) };
+  });
+  const home = rows(data.rows), m = rows(data.m.rows), s = rows(data.s.rows);
+  return { at: data.at, ...(cut ? { partial: true } : {}), genre: data.genre, lang: data.lang, logo: data.logo, c, home, m, s };
+}
+
+function unpack(o) {
+  if (!o || !o.c || !Array.isArray(o.home) || !Array.isArray(o.m) || !Array.isArray(o.s)) return null;
+  const rows = (l) => l.map(({ ids, ...rest }) => ({ ...rest, items: ids.map((i) => o.c[i]).filter(Boolean) })).filter((r) => r.items.length);
+  const home = rows(o.home), m = rows(o.m), s = rows(o.s);
+  return withSeen({ at: Number(o.at), seenAt: "", ...(o.partial ? { partial: true } : {}), rows: home, fresh: freshOf(home), m: { rows: m, fresh: freshOf(m) }, s: { rows: s, fresh: freshOf(s) }, genre: o.genre || {}, lang: o.lang || {}, logo: o.logo || {} });
+}
+
+const utf8 = (t) => { let n = t.length; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); if (c > 0x7ff) n += 2; else if (c > 0x7f) n += 1; } return n; };
 
 /** The data has to be read again: none yet, a trimmed copy, one older than MAX_AGE_MS, or the history changed since. */
 export function homeStale() {
@@ -101,11 +130,13 @@ export function homeStale() {
 }
 
 /** [tab]'s rows from the repository's snapshot, or null. */
-async function fromSnapshot(kino, tab) {
-  try {
-    const r = await kino.fetch(snapshotUrl(REPO, tab), { timeoutMs: SNAPSHOT_TIMEOUT_MS });
-    return r && r.ok ? snapshotRows(await r.text(), tab) : null;
-  } catch { return null; }
+async function fromSnapshot(kino, tab, left) {
+  if (left < 500) return null;
+  const ms = Math.min(SNAPSHOT_TIMEOUT_MS, left);
+  const run = async () => { const r = await kino.fetch(snapshotUrl(REPO, tab), { timeoutMs: ms }); return r && r.ok ? snapshotRows(await r.text(), tab) : null; };
+  // `within` also covers a fetch that ignores its timeout
+  const o = await within(kino, run(), ms, null);
+  return o.e || o.late ? null : o.v;
 }
 
 /**
@@ -118,11 +149,16 @@ export async function loadHome({ force = false } = {}) {
   const old = readHome();
   if (old && !force && old.partial !== true && Date.now() - Number(old.at) < MAX_AGE_MS) { const d = withSeen(old); keep(d); return d; }
   const partOf = (key) => (!old ? null : key === "home" ? { rows: old.rows.filter((r) => r.id !== "seen"), fresh: old.fresh } : old[key]);
-  const got = await Promise.all(TABS.map(([tab]) => fromSnapshot(kino, tab)));
-  const until = callDeadline(kino, "section").end;
+  const until = Date.now() + limits.loadMs;
+  const got = await Promise.all(TABS.map(([tab]) => fromSnapshot(kino, tab, until - Date.now())));
   for (let i = 0; i < TABS.length; i++) {
-    if (got[i] || partOf(TABS[i][1])) continue;
-    try { const page = await sectionPage(kino, readSettings(kino), TABS[i][0], { untilMs: until }); got[i] = page && page.rows && page.rows.length ? page.rows : null; } catch (e) { try { kino.log("[latino]", "home live", (e && e.code) || "error"); } catch { /* no log */ } }
+    const left = until - Date.now();
+    if (got[i] || partOf(TABS[i][1]) || left < LIVE_MIN_MS) continue;
+    try {
+      const o = await within(kino, sectionPage(kino, readSettings(kino), TABS[i][0], { untilMs: until }), left, null);
+      const page = o.e || o.late ? null : o.v;
+      got[i] = page && page.rows && page.rows.length ? page.rows : null;
+    } catch (e) { try { kino.log("[latino]", "home live", (e && e.code) || "error"); } catch { /* no log */ } }
   }
   if (!got.some(Boolean) && !old) throw kino.error("unavailable", "home: no snapshot and no live rows");
   const maps = { genre: {}, lang: {}, logo: {} };
@@ -135,17 +171,20 @@ export async function loadHome({ force = false } = {}) {
   return data;
 }
 
-/** [data] in memory and as the kept copy (cut to fewer rows, and marked `partial`, when it is over the limit). */
+/** [data] in memory and as the kept copy (kept with a TTL, cut to fewer rows and marked `partial` when it is over the limit). */
 function keep(data) {
   memo = data;
+  const kino = getKino();
   try {
-    let text = JSON.stringify(data);
-    for (const n of [5, 3]) {
-      if (text.length <= limits.maxChars) break;
-      const cut = (p) => ({ ...p, rows: p.rows.filter((r, i) => r.id === "top10" || i < n) });
-      text = JSON.stringify({ ...data, rows: cut({ rows: data.rows }).rows, m: cut(data.m), s: cut(data.s), partial: true });
+    let text = JSON.stringify(pack(data));
+    for (const n of [6, 4]) {
+      if (utf8(text) <= limits.maxBytes) break;
+      text = JSON.stringify(pack(data, n));
     }
-    if (text.length <= limits.maxChars) getKino().storage.set(KEY, text);
+    if (utf8(text) <= limits.maxBytes) {
+      for (const k of OLD_STD_KEYS) kino.storage.remove(k);
+      kino.storage.set(KEY, text, { ttlMs: KEEP_TTL_MS });
+    }
   } catch { /* no storage: the copy in memory is all there is */ }
 }
 
