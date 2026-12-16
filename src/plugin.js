@@ -18,12 +18,18 @@ import { SOURCES } from "./sources/index.js";
 import { healthLine, readHealth } from "./health.js";
 import { HOME_ROWS, buildRows, browsePage, searchWithin, searchSites, sectionPage, categoryTiles, dress } from "./catalog.js";
 import { parseSiteRef, tmdbIdFor, sitePost, sitePostResult, siteContext } from "./match.js";
-import { t } from "./i18n.js";
+import { t, langOf } from "./i18n.js";
 import { missingSeasons, markEpisodes } from "./availability.js";
 import { callDeadline } from "./util/time.js";
 import { clearPrefs } from "./panel/state.js";
 import { makeStandardScreen } from "./std/index.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
+import { isSection, navSection } from "./ui/shell.js";
+import { menuView, fromOf } from "./ui/menu.js";
+import { sectionTree } from "./ui/section.js";
+import { isHomeTick, HOME_TICK, HOME_RETRY, nextHomeGen } from "./ui/home.js";
+import { readHome, homeStale, loadHome } from "./data/home.js";
+import { isSupporter, enter, paywallView, BLOCKED, KOFI, CAFECITO } from "./paywall.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
 
 const getKino = () => globalThis.kino;
@@ -45,6 +51,7 @@ const RESOLVE_RESERVE_MS = 10000;
 /** `search(query)`: TMDB's movies and series; inside a "Ver más" page (scopedSearch), that page's titles. */
 export async function search(query) {
   const kino = getKino();
+  if (!isSupporter()) return [];
   const q = typeof query === "string" ? query : (query && query.q) || "";
   if (query && typeof query === "object" && query.within) {
     const dl = callDeadline(kino, "scopedSearch");
@@ -107,6 +114,7 @@ async function guardAfter(kino, ms) {
 
 export async function home() {
   const kino = getKino();
+  if (!isSupporter()) return [];
   const settings = readSettings(kino);
   if (!settings.homeRows) return [];
   const saved = savedHome(kino);
@@ -239,6 +247,7 @@ async function contextFor(kino, ref, untilMs) {
 /** `resolve(ref)`: one Stream in the person's language with its other copies as lazy alternatives. */
 export async function resolve(ref) {
   const kino = getKino();
+  if (!isSupporter()) throw kino.error("permission_denied", "Latino opens from its screen first", { userMessage: langOf(kino) === "en" ? BLOCKED.en : BLOCKED.es });
   const r = String(ref || "");
   if (r.startsWith("x|")) return resolveLazy(kino, r);
   const dl = callDeadline(kino, "resolve");
@@ -264,14 +273,79 @@ const standard = () => (std ??= makeStandardScreen({ snapshot: "xuper-plugin/kin
   loadTab: (tab) => { const kino = getKino(); return sectionPage(kino, readSettings(kino), tab, { untilMs: callDeadline(kino, "section").end }); },
 }));
 
+/**
+ * The screen: std's own page for the resolver's install gate and Settings; every catalog screen is a Cine section
+ * (src/ui/section.js: Inicio, Películas, Series, Seguir viendo; src/ui/menu.js: the menu), a pure view of the home data
+ * that the homeTick event loads (src/data/home.js).
+ */
 export async function screen(ctx) {
   await null;
-  return standard().screen(ctx && typeof ctx === "object" ? ctx : {});
+  const c = ctx && typeof ctx === "object" ? ctx : {};
+  if ((c.route && c.route.name === "settings") || !(c.installed && c.installed[RESOLVER_REPO])) return standard().screen(c);
+  // Ajustes and the resolver's install gate (above) stay open to everyone; the welcome blocks the catalog until "Ingresar".
+  if (!isSupporter()) return paywallView(c);
+  // a section name that is none (a stale state) is the first section, never a loading screen with no end
+  const section = isSection((c.state || {}).section) ? c.state.section : "home";
+  if (section === "menu") return menuView(c);
+  const data = readHome();
+  // what the data was read from changed meanwhile (a play wrote the history, the copy aged): the screen asks for it again, once
+  // (not after a failed read: its Retry banner is there)
+  const st = c.state || {};
+  const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
+  return sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
 }
+
+/** A "nav.<section>" event picks a section; from a pushed Ajustes page it also pops it. */
+function navigate(ev, section) {
+  const state = (ev && ev.state) || {};
+  const settings = ev && ev.route && ev.route.name === "settings";
+  // the menu remembers where it was opened (Back returns there)
+  const out = { state: { section, homeLoad: homeStale(), homeFailed: false, ...(section === "menu" ? { from: fromOf({ from: state.section === "menu" ? state.from : state.section }) } : {}) } };
+  return settings ? { ...out, route: { pop: true } } : out;
+}
+
+/** Whether the welcome is what screen() draws: not over Ajustes nor the resolver gate (an event without `installed` is not over the gate). */
+const welcomeShows = (e) => !(e.route && e.route.name === "settings") && !(e.installed && !e.installed[RESOLVER_REPO]);
 
 export async function screenEvent(ev) {
   await null;
-  return standard().screenEvent(ev && typeof ev === "object" ? ev : {});
+  const e = ev && typeof ev === "object" ? ev : {};
+  const raw = e.name != null ? e.name : e.event;
+  const name = isHomeTick(raw) ? HOME_TICK : raw;
+  const state = e.state || {};
+  try {
+    switch (name) {
+      case "pwKofi":
+      case "pwCafecito": // voluntary support: the site opens through Kino's link sheet
+        return { go: { url: { href: name === "pwKofi" ? KOFI : CAFECITO, title: "Latino" } } };
+      case "pwEnter": // no payment required: the welcome is only an invitation
+        if (!isSupporter()) enter();
+        return screenEvent({ ...e, name: "open" });
+      case "open":
+        // the welcome: the TV opens on Ingresar, not on the Close (only when the welcome is what draws: not over the resolver gate)
+        if (!isSupporter()) return { state: {}, ...(welcomeShows(e) ? { focus: "pwEnter" } : {}) };
+        return { state: { homeLoad: homeStale(), homeFailed: false } };
+      case HOME_TICK:
+        try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
+          try { getKino().log("[latino]", "home failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+          return { state: { homeLoad: false, homeFailed: true, homeForce: false } };
+        }
+      case HOME_RETRY:
+        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) } };
+      case "refreshHome": // the Reload button: the snapshot is read again now
+        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) },
+          toast: { text: "Actualizando…", textEn: "Updating…", role: "info" } };
+      case "close_screen":
+        return { close: true };
+      default:
+        if (name === "nav" && typeof e.value === "string") return screenEvent({ ...e, name: "nav." + e.value }); // the TV's tabs
+        if (navSection(name)) return navigate(e, navSection(name));
+        return (await standard().screenEvent(e)) || {};
+    }
+  } catch (err) {
+    try { getKino().log("[latino]", "screenEvent", name, (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+    return { state: { homeLoad: false } };
+  }
 }
 
 // ---------- live: sports events ----------
@@ -284,6 +358,7 @@ const SPORTS_REFRESH_HOURS = 3;
 /** `liveCategories()`: the sports list as a playlist, unless the person turned it off. */
 export async function liveCategories() {
   const kino = getKino();
+  if (!isSupporter()) return []; // the playlist plays without resolve(), so the welcome has to block it here
   const on = readSettings(kino).liveSports;
   if (!on) return [];
   return [{ playlist: { url: SPORTS_LIST, format: "m3u", genre: "deportes", refreshHours: SPORTS_REFRESH_HOURS } }];
@@ -356,6 +431,7 @@ export async function validateSettings(values) {
   return SOURCES.some((s) => on[s.id] !== false) ? null : t("keepOneSource", kino);
 }
 export { panel, panelAction, playerEvent } from "./panel/index.js";
+export { trailer } from "./trailer.js";
 
 // Kino waits for every request a call left running before it delivers the call's answer (quickjs-kt joins the pending async work), so a Home that
 // gave up on a slow row at its own budget was still held until that row's request ended, or retried: measured on users' devices Home ran 21-34 s
