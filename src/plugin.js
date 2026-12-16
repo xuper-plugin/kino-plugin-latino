@@ -426,6 +426,7 @@ export async function validateSettings(values) {
   return SOURCES.some((s) => on[s.id] !== false) ? null : t("keepOneSource", kino);
 }
 export { panel, panelAction, playerEvent } from "./panel/index.js";
+export { trailer } from "./trailer.js";
 
 // Kino waits for every request a call left running before it delivers the call's answer (quickjs-kt joins the pending async work), so a Home that
 // gave up on a slow row at its own budget was still held until that row's request ended, or retried: measured on users' devices Home ran 21-34 s

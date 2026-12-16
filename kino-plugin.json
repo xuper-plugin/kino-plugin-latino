@@ -15,6 +15,14 @@
         "normalizeHost",
         "rank"
       ]
+    },
+    "imdb": {
+      "repo": "kinotvapp/kino-plugin-imdb-api",
+      "door": "imdb",
+      "calls": [
+        "fromTmdb",
+        "trailer"
+      ]
     }
   },
   "panel": {
@@ -97,7 +105,8 @@
     "*.vidhideplus.com",
     "callistanise.com",
     "*.callistanise.com",
-    "raw.githubusercontent.com"
+    "raw.githubusercontent.com",
+    "imdb-video.media-imdb.com"
   ],
   "capabilities": [
     "search",
@@ -378,6 +387,14 @@
     "value": "256d04b2c75966aabac0cc330b513326506731bf70d689fe27cf10db574140b75e0faa1f029a0023f9c9f4c4f1f860feec220e701d6becac06e068c0e7544402"
   },
   "bundles": [
-    "xuper-plugin/kino-plugin-kino-resolver"
-  ]
+    "xuper-plugin/kino-plugin-kino-resolver",
+    "kinotvapp/kino-plugin-imdb-api"
+  ],
+  "enhancements": {
+    "40": {
+      "capabilities": [
+        "trailer"
+      ]
+    }
+  }
 }
