@@ -7,6 +7,7 @@
 // before it draws. A tab that comes back empty or fails keeps its previous file. Exit 1 only when no tab is usable.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createKino } from "../sdk/kino-shim.mjs";
+import { makeDetails, enrichRows } from "./snapshot-enrich.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("kino-plugin.json", ROOT), "utf8"));
@@ -103,6 +104,8 @@ async function withSlides(rows) {
   return slides.length ? [{ id: "slides", title: "Destacados", hidden: true, items: slides }, ...dressed] : dressed;
 }
 
+const details = makeDetails({ key: KEY, log: console.log });
+
 const dir = new URL("home/", ROOT);
 mkdirSync(dir, { recursive: true });
 let usable = 0;
@@ -113,6 +116,7 @@ for (const [i, t] of source.tabs.entries()) {
   if (!rows || rows.length === 0) { console.log(`${t.id}: no rows, previous file kept`); if (old) usable++; continue; }
   if (i === 0) rows = richHome(rows);
   rows = await withSlides(rows);
+  if (tmdb) rows = await enrichRows(rows, { details, tabId: t.id, typeOf }); // imdb id, logo and the Top 10 row (first)
   usable++;
   if (old && JSON.stringify(old.rows) === JSON.stringify(rows) && Date.now() - Number(old.at) < KEEP_MS) { console.log(`${t.id}: unchanged`); continue; }
   writeFileSync(file, JSON.stringify({ v: std.SNAPSHOT_VERSION, tab: t.id, at: Date.now(), rows }) + "\n");
