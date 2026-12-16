@@ -52,8 +52,8 @@ export async function enrichRows(rows, { details, tabId, typeOf }) {
     if (r.hidden) continue;
     for (const c of r.items) {
       const d = c.ids && c.ids.tmdb && cards.get(typeOf(c) + ":" + c.ids.tmdb);
-      if (!d || c.adult === true || (kind && typeOf(c) !== kind) || seen.has(c.ref || c.id)) continue;
-      seen.add(c.ref || c.id);
+      if (!d || c.adult === true || (kind && typeOf(c) !== kind) || seen.has(typeOf(c) + ":" + c.ids.tmdb)) continue; // one film listed under two refs (lm:/hs:) counts once
+      seen.add(typeOf(c) + ":" + c.ids.tmdb);
       pool.push([d.popularity, c]);
     }
   }

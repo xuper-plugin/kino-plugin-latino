@@ -63,6 +63,13 @@ test("the welcome opens with the focus on Ingresar; after entering, open loads t
   assert.equal((await screenEvent({ name: "open", state: {} })).focus, undefined);
 });
 
+test("open over the resolver gate or Ajustes does not ask for the welcome's focus", async () => {
+  setup();
+  assert.equal((await screenEvent({ name: "open", state: {}, installed: {} })).focus, undefined);
+  assert.equal((await screenEvent({ name: "open", state: {}, installed, route: { name: "settings" } })).focus, undefined);
+  assert.equal((await screenEvent({ name: "open", state: {}, installed })).focus, "pwEnter");
+});
+
 test("Review Focus 4: Ajustes and the resolver's install gate are reachable without the supporter flag", async () => {
   const { kino } = setup();
   const settings = JSON.stringify(await screen({ state: {}, device: "phone", installed, route: { name: "settings" } }));

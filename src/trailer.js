@@ -14,7 +14,7 @@ async function lookup(ref) {
   const ids = localIds(r) || {};
   let id = TT.test(String(ids.imdb || "")) ? ids.imdb : null;
   if (!id) {
-    const tmdb = t ? Number(ids.tmdb || t[2]) : await tmdbIdFor(kino, site, { untilMs: Date.now() + MATCH_MS });
+    const tmdb = t ? Number(ids.tmdb || t[2]) : Number(ids.tmdb) || await tmdbIdFor(kino, site, { untilMs: Date.now() + MATCH_MS });
     if (!(tmdb > 0)) return null;
     const kind = (t ? t[1] === "s" : site.kind === "tv") ? "series" : "movie";
     const f = await kino.plugins.call("imdb", "fromTmdb", { tmdb, kind });

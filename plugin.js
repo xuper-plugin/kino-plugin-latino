@@ -4456,7 +4456,7 @@ var ITEMS_MAX = 12;
 var FRESH_MAX = 8;
 var KEEP_TTL_MS = 7 * 24 * 3600 * 1e3;
 var LIVE_MIN_MS = 3e3;
-var limits = { maxBytes: 7e4, loadMs: 17e3 };
+var limits = { maxBytes: 9e4, loadMs: 17e3 };
 var OLD_STD_KEYS = ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"];
 var memo2 = (
   /** @type {any} */
@@ -5214,7 +5214,7 @@ async function lookup2(ref) {
   const ids = localIds(r) || {};
   let id12 = TT.test(String(ids.imdb || "")) ? ids.imdb : null;
   if (!id12) {
-    const tmdb2 = t2 ? Number(ids.tmdb || t2[2]) : await tmdbIdFor(kino2, site, { untilMs: Date.now() + MATCH_MS });
+    const tmdb2 = t2 ? Number(ids.tmdb || t2[2]) : Number(ids.tmdb) || await tmdbIdFor(kino2, site, { untilMs: Date.now() + MATCH_MS });
     if (!(tmdb2 > 0)) return null;
     const kind = (t2 ? t2[1] === "s" : site.kind === "tv") ? "series" : "movie";
     const f = await kino2.plugins.call("imdb", "fromTmdb", { tmdb: tmdb2, kind });
@@ -5525,6 +5525,7 @@ function navigate(ev, section2) {
   const out = { state: { section: section2, homeLoad: homeStale(), homeFailed: false, ...section2 === "menu" ? { from: fromOf({ from: state.section === "menu" ? state.from : state.section }) } : {} } };
   return settings ? { ...out, route: { pop: true } } : out;
 }
+var welcomeShows = (e) => !(e.route && e.route.name === "settings") && !(e.installed && !e.installed[RESOLVER_REPO]);
 async function screenEvent(ev) {
   await null;
   const e = ev && typeof ev === "object" ? ev : {};
@@ -5540,7 +5541,7 @@ async function screenEvent(ev) {
         if (!isSupporter()) enter();
         return screenEvent({ ...e, name: "open" });
       case "open":
-        if (!isSupporter()) return { state: {}, focus: "pwEnter" };
+        if (!isSupporter()) return { state: {}, ...welcomeShows(e) ? { focus: "pwEnter" } : {} };
         return { state: { homeLoad: homeStale(), homeFailed: false } };
       case HOME_TICK:
         try {

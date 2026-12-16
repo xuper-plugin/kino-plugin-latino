@@ -304,6 +304,9 @@ function navigate(ev, section) {
   return settings ? { ...out, route: { pop: true } } : out;
 }
 
+/** Whether the welcome is what screen() draws: not over Ajustes nor the resolver gate (an event without `installed` is not over the gate). */
+const welcomeShows = (e) => !(e.route && e.route.name === "settings") && !(e.installed && !e.installed[RESOLVER_REPO]);
+
 export async function screenEvent(ev) {
   await null;
   const e = ev && typeof ev === "object" ? ev : {};
@@ -319,7 +322,8 @@ export async function screenEvent(ev) {
         if (!isSupporter()) enter();
         return screenEvent({ ...e, name: "open" });
       case "open":
-        if (!isSupporter()) return { state: {}, focus: "pwEnter" }; // the welcome: the TV opens on Ingresar, not on the Close
+        // the welcome: the TV opens on Ingresar, not on the Close (only when the welcome is what draws: not over the resolver gate)
+        if (!isSupporter()) return { state: {}, ...(welcomeShows(e) ? { focus: "pwEnter" } : {}) };
         return { state: { homeLoad: homeStale(), homeFailed: false } };
       case HOME_TICK:
         try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {

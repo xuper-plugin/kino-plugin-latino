@@ -1,6 +1,6 @@
 // Latino's welcome: an invitation to support the server (Ko-fi or Cafecito), voluntary since 2026-12-02 (owner's decision:
 // no payment is required). The first visit shows it once; "Ingresar" stores kino.storage "supporter" = { at } and opens Latino.
-// The key keeps its old name so whoever already got in stays in.
+// The key is new in 2.7.0 (2.6.x had none): every 2.6.x user sees the welcome once.
 import { langOf } from "./i18n.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
 

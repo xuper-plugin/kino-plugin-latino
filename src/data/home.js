@@ -27,7 +27,7 @@ const KEEP_TTL_MS = 7 * 24 * 3600 * 1000;
 // limits.loadMs: one budget for the whole load: Kino cuts an event at 20 s, and a cut load would never reach the Retry banner
 const LIVE_MIN_MS = 3000; // the live section page is not tried with less than this left
 /** The kept copy's size limit in UTF-8 BYTES (kino.storage holds 256 KB for the whole plugin; cards are kept once, by id). */
-export const limits = { maxBytes: 70000, loadMs: 17000 };
+export const limits = { maxBytes: 90000, loadMs: 17000 };
 // the standard screen's tab copies (src/std/index.js: SNAP_PREFIX + tab, TAB_KEY): this screen no longer reads them, so they go
 const OLD_STD_KEYS = ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"];
 

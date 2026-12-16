@@ -53,6 +53,18 @@ test("site refs use the kept TMDB match", async () => {
   assert.equal(await trailer("lm:7:movie:x"), null);
 });
 
+test("a site ref whose snapshot card has a tmdb id does not ask the network match", async () => {
+  const calls = setup(() => ({ id: "tt0000042", sources: SRC }), {});
+  const store = JSON.parse(globalThis.kino.storage.get("ui1:home"));
+  store.c.d = card("d", "lm:123:movie:foo-2020", "movie", { tmdb: 42 });
+  store.home[0].ids.push("d");
+  globalThis.kino.storage.set("ui1:home", JSON.stringify(store));
+  resetHome();
+  globalThis.kino.plugins.call = async (a, c, arg) => { calls.push([c, arg]); return c === "fromTmdb" ? { id: "tt0000042" } : { sources: SRC }; };
+  assert.ok(await trailer("lm:123:movie:foo-2020"));
+  assert.deepEqual(calls[0], ["fromTmdb", { tmdb: 42, kind: "movie" }]);
+});
+
 test("refs without a trailer are null and ask nothing", async () => {
   const calls = setup(() => OK);
   for (const r of ["e:603:1:1", "x|a|b", "latest:lm:movie", "genre:accion:movie", "live:1", "", undefined]) assert.equal(await trailer(r), null, String(r));

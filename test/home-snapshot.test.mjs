@@ -47,6 +47,12 @@ test("top10 first, <=10, sorted by popularity, only titles already in the tab", 
   assert.ok(rows[0].items.every((c) => inTab.has(c.ref)));
 });
 
+test("top10 lists one film once even under two refs (same tmdb id)", async () => {
+  const dup = { ...card(7), id: "hs7", ref: "hs:7" };
+  const rows = await run([{ id: "a", title: "A", items: [card(7), dup, card(3)] }], "inicio", fakeFetch());
+  assert.deepEqual(rows[0].items.map((c) => c.ids.tmdb), [7, 3]);
+});
+
 test("top10 by tab: peliculas only movies, series only series", async () => {
   const mk = () => [{ id: "a", title: "A", items: [card(1), card(2, "series", 2), card(3), card(4, "series", 4)] }];
   const p = await run(mk(), "peliculas", fakeFetch());

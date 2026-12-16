@@ -205,7 +205,13 @@ test("a stale draw (the history moved) asks for a load once, not while a load or
 });
 
 test("the kept copy: UTF-8 bytes under the cap with the real snapshot, a TTL, no `fresh`, all of Inicio's rows, and std's unused tab copies removed", async () => {
-  const base = snapshotKino().kino;
+  // the real snapshot as the GitHub Action enriches it: imdb id + logo on every card with a tmdb id, and a Top 10 row of 10
+  const files = snapshotFiles();
+  for (const f of Object.values(files)) {
+    for (const r of f.rows) for (const c of r.items) if (c.ids && c.ids.tmdb) { c.ids.imdb = "tt" + String(c.ids.tmdb).padStart(7, "0"); c.logo = "https://image.tmdb.org/t/p/w500/" + "a".repeat(27) + ".png"; }
+    f.rows.unshift({ id: "top10", title: "Top 10", items: f.rows.flatMap((r) => r.items).filter((c) => c.ids && c.ids.imdb).slice(0, 10) });
+  }
+  const base = snapshotKino({ files }).kino;
   const sets = [];
   const set = (k, v, o) => { sets.push([k, o]); return base.storage.set(k, v, o); };
   const kino = { ...base, storage: { get: (k) => base.storage.get(k), set, remove: (k) => base.storage.remove(k) } };
@@ -213,13 +219,14 @@ test("the kept copy: UTF-8 bytes under the cap with the real snapshot, a TTL, no
   for (const k of ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab", "std:inflight"]) set(k, "x".repeat(10));
   const d = await loadHome();
   const text = kino.storage.get("ui1:home");
-  assert.ok(Buffer.byteLength(text) <= 70000 && Buffer.byteLength(text) <= limits.maxBytes, "bytes " + Buffer.byteLength(text));
+  assert.ok(Buffer.byteLength(text) <= 90000 && Buffer.byteLength(text) <= limits.maxBytes, "bytes " + Buffer.byteLength(text));
   console.log(`kept copy: ${Buffer.byteLength(text)} bytes`);
+  assert.ok(!JSON.parse(text).partial, "the enriched snapshot is kept whole, not cut to a partial copy");
   assert.ok(sets.find(([k]) => k === "ui1:home")[1].ttlMs > 0, "ttlMs");
   assert.ok(!text.includes('"fresh"') && !text.includes('"seen"'));
   for (const k of ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"]) assert.equal(kino.storage.get(k), null, k);
   assert.equal(kino.storage.get("std:inflight"), "xxxxxxxxxx", "nothing else of std is touched");
-  assert.equal(d.rows.filter((r) => r.id !== "seen").length, 10, "Inicio keeps its ten snapshot rows");
+  assert.equal(d.rows.filter((r) => r.id !== "seen" && r.id !== "top10").length, 10, "Inicio keeps its ten snapshot rows");
   resetHome();
   const back = readHome();
   assert.equal(back.rows.length, d.rows.length);
