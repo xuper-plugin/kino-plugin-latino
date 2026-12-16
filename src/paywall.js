@@ -11,8 +11,9 @@ export const CAFECITO = "https://cafecito.app/xuperpluginx";
 export const BLOCKED = { es: "Abre Latino desde el menú de Kino para empezar.", en: "Open Latino from Kino's menu to start." };
 
 /** Whether the person already went past the welcome. */
-export const isSupporter = () => { try { return !!kino.storage.get("supporter"); } catch { return false; } };
-export const enter = () => kino.storage.set("supporter", JSON.stringify({ at: Date.now() }));
+let session = false; // "Ingresar" when storage fails: the person still gets in for this session
+export const isSupporter = () => { if (session) return true; try { return !!kino.storage.get("supporter"); } catch { return false; } };
+export const enter = () => { try { kino.storage.set("supporter", JSON.stringify({ at: Date.now() })); } catch { session = true; } };
 
 const T = {
   es: {

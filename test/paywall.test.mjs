@@ -71,3 +71,21 @@ test("Review Focus 4: Ajustes and the resolver's install gate are reachable with
   assert.doesNotMatch(gate, /"pwEnter"/);
   assert.equal(kino.storage.get("supporter"), null);
 });
+
+test("live sports are blocked before Ingresar and unchanged after", async () => {
+  setup();
+  const { liveCategories } = await import("../src/plugin.js");
+  assert.deepEqual(await liveCategories(), []);
+  await screenEvent({ name: "pwEnter", state: {} });
+  const out = await liveCategories();
+  assert.ok(out.length === 1 && out[0].playlist.format === "m3u");
+});
+
+test("a storage failure on Ingresar still lets the person in for the session", async () => {
+  const { kino } = setup();
+  const real = globalThis.kino;
+  globalThis.kino = { ...real, storage: { ...real.storage, set: () => { throw new Error("full"); } } };
+  assert.doesNotMatch(JSON.stringify(await screenEvent({ name: "pwEnter", state: {} })), /pwEnter/);
+  assert.deepEqual(await home().then(() => 1), 1);
+  assert.equal((await screenEvent({ name: "open", state: {} })).focus, undefined);
+});

@@ -354,6 +354,7 @@ const SPORTS_REFRESH_HOURS = 3;
 /** `liveCategories()`: the sports list as a playlist, unless the person turned it off. */
 export async function liveCategories() {
   const kino = getKino();
+  if (!isSupporter()) return []; // the playlist plays without resolve(), so the welcome has to block it here
   const on = readSettings(kino).liveSports;
   if (!on) return [];
   return [{ playlist: { url: SPORTS_LIST, format: "m3u", genre: "deportes", refreshHours: SPORTS_REFRESH_HOURS } }];
