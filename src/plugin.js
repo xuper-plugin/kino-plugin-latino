@@ -24,6 +24,11 @@ import { callDeadline } from "./util/time.js";
 import { clearPrefs } from "./panel/state.js";
 import { makeStandardScreen } from "./std/index.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
+import { isSection, navSection } from "./ui/shell.js";
+import { menuView, fromOf } from "./ui/menu.js";
+import { sectionTree } from "./ui/section.js";
+import { isHomeTick, HOME_TICK, HOME_RETRY, nextHomeGen } from "./ui/home.js";
+import { readHome, homeStale, loadHome } from "./data/home.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
 
 const getKino = () => globalThis.kino;
@@ -264,14 +269,66 @@ const standard = () => (std ??= makeStandardScreen({ snapshot: "xuper-plugin/kin
   loadTab: (tab) => { const kino = getKino(); return sectionPage(kino, readSettings(kino), tab, { untilMs: callDeadline(kino, "section").end }); },
 }));
 
+/**
+ * The screen: std's own page for the resolver's install gate and Settings; every catalog screen is a Cine section
+ * (src/ui/section.js: Inicio, Películas, Series, Seguir viendo; src/ui/menu.js: the menu), a pure view of the home data
+ * that the homeTick event loads (src/data/home.js).
+ */
 export async function screen(ctx) {
   await null;
-  return standard().screen(ctx && typeof ctx === "object" ? ctx : {});
+  const c = ctx && typeof ctx === "object" ? ctx : {};
+  if ((c.route && c.route.name === "settings") || !(c.installed && c.installed[RESOLVER_REPO])) return standard().screen(c);
+  // a section name that is none (a stale state) is the first section, never a loading screen with no end
+  const section = isSection((c.state || {}).section) ? c.state.section : "home";
+  if (section === "menu") return menuView(c);
+  const data = readHome();
+  // what the data was read from changed meanwhile (a play wrote the history, the copy aged): the screen asks for it again, once
+  // (not after a failed read: its Retry banner is there)
+  const st = c.state || {};
+  const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
+  return sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
+}
+
+/** A "nav.<section>" event picks a section; from a pushed Ajustes page it also pops it. */
+function navigate(ev, section) {
+  const state = (ev && ev.state) || {};
+  const settings = ev && ev.route && ev.route.name === "settings";
+  // the menu remembers where it was opened (Back returns there)
+  const out = { state: { section, homeLoad: homeStale(), homeFailed: false, ...(section === "menu" ? { from: fromOf({ from: state.section === "menu" ? state.from : state.section }) } : {}) } };
+  return settings ? { ...out, route: { pop: true } } : out;
 }
 
 export async function screenEvent(ev) {
   await null;
-  return standard().screenEvent(ev && typeof ev === "object" ? ev : {});
+  const e = ev && typeof ev === "object" ? ev : {};
+  const raw = e.name != null ? e.name : e.event;
+  const name = isHomeTick(raw) ? HOME_TICK : raw;
+  const state = e.state || {};
+  try {
+    switch (name) {
+      case "open":
+        return { state: { homeLoad: homeStale(), homeFailed: false } };
+      case HOME_TICK:
+        try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
+          try { getKino().log("[latino]", "home failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+          return { state: { homeLoad: false, homeFailed: true, homeForce: false } };
+        }
+      case HOME_RETRY:
+        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) } };
+      case "refreshHome": // the Reload button: the snapshot is read again now
+        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) },
+          toast: { text: "Actualizando…", textEn: "Updating…", role: "info" } };
+      case "close_screen":
+        return { close: true };
+      default:
+        if (name === "nav" && typeof e.value === "string") return screenEvent({ ...e, name: "nav." + e.value }); // the TV's tabs
+        if (navSection(name)) return navigate(e, navSection(name));
+        return (await standard().screenEvent(e)) || {};
+    }
+  } catch (err) {
+    try { getKino().log("[latino]", "screenEvent", name, (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+    return { state: { homeLoad: false } };
+  }
 }
 
 // ---------- live: sports events ----------
