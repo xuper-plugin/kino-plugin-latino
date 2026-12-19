@@ -245,24 +245,24 @@ var HOSTS = {
   wolfstream: ["wolfstream.tv", "aparat.cam"]
 };
 function serverFromHost(url) {
-  let host;
+  let host2;
   try {
-    host = new URL(url).hostname.replace(/^www\./, "");
+    host2 = new URL(url).hostname.replace(/^www\./, "");
   } catch {
     return null;
   }
   for (const [id12, list12] of Object.entries(HOSTS)) {
-    if (list12.some((h) => host === h || host.endsWith("." + h))) return id12;
+    if (list12.some((h) => host2 === h || host2.endsWith("." + h))) return id12;
   }
-  if (/voe/i.test(host)) return "voe";
-  if (/vidhide/i.test(host)) return "vidhide";
-  if (/stream\.?wish|wish|filelion/i.test(host)) return "streamwish";
-  if (/vimeos/i.test(host)) return "vimeos";
-  if (/fastream/i.test(host)) return "fastream";
-  if (/goodstream/i.test(host)) return "goodstream";
-  if (/mi+x+dro{1,2}ps?|m1xdrop|mxdrop|mdbekjwqa/i.test(host)) return "mixdrop";
-  if (/lulu(?:vdo|stream|vid)/i.test(host)) return "lulustream";
-  if (/wolfstream|aparat\.cam/i.test(host)) return "wolfstream";
+  if (/voe/i.test(host2)) return "voe";
+  if (/vidhide/i.test(host2)) return "vidhide";
+  if (/stream\.?wish|wish|filelion/i.test(host2)) return "streamwish";
+  if (/vimeos/i.test(host2)) return "vimeos";
+  if (/fastream/i.test(host2)) return "fastream";
+  if (/goodstream/i.test(host2)) return "goodstream";
+  if (/mi+x+dro{1,2}ps?|m1xdrop|mxdrop|mdbekjwqa/i.test(host2)) return "mixdrop";
+  if (/lulu(?:vdo|stream|vid)/i.test(host2)) return "lulustream";
+  if (/wolfstream|aparat\.cam/i.test(host2)) return "wolfstream";
   return null;
 }
 
@@ -1543,7 +1543,7 @@ async function resolverInstalled(kino2) {
 }
 
 // kino-plugin.json
-var kino_plugin_default = { id: "latino", name: "Latino", version: "2.7.1", apiVersion: 31, recommends: ["xuper-plugin/kino-plugin-kino-resolver"], consumes: { resolver: { repo: "xuper-plugin/kino-plugin-kino-resolver", door: "resolver", calls: ["resolve", "normalizeHost", "rank"] }, imdb: { repo: "kinotvapp/kino-plugin-imdb-api", door: "imdb", calls: ["fromTmdb", "trailer"] } }, panel: { label: "Latino", labelEn: "Latino", iconFile: "panel-icon.png" }, entry: "plugin.js", icon: "icon.png", description: "Pel\xEDculas y series en espa\xF1ol latino, castellano o subtituladas desde varias fuentes, y una lista de canales de eventos deportivos en vivo", author: "xuper-plugin", homepage: "https://github.com/xuper-plugin/kino-plugin-latino", hosts: ["lamovie.org", "hackstore2.com", "www.cinecalidad.vg", "cinecalidad.vg", "www3.seriesmetro.net", "seriesmetro.net", "seriesflixhd.homes", "seriesflixhd.boats", "seriesflixhd.pw", "seriesflixhd.casa", "seriesflixhd.best", "embed69.org", "mg.homelabx.qzz.io", "image.tmdb.org", "zoowomaniacos.org", "goodstream.one", "*.goodstream.one", "vimeos.net", "*.vimeos.net", "vimeos.zip", "*.vimeos.zip", "hlswish.com", "*.hlswish.com", "streamwish.com", "*.streamwish.com", "streamwish.to", "*.streamwish.to", "strwish.com", "*.strwish.com", "wishembed.com", "*.wishembed.com", "filelions.com", "*.filelions.com", "hglink.to", "*.hglink.to", "vibuxer.com", "*.vibuxer.com", "vidhide.com", "*.vidhide.com", "vidhidepro.com", "*.vidhidepro.com", "dintezuvio.com", "*.dintezuvio.com", "minochinos.com", "*.minochinos.com", "filelions.to", "*.filelions.to", "morencius.com", "*.morencius.com", "fastream.to", "*.fastream.to", "voe.sx", "*.voe.sx", "ok.ru", "*.ok.ru", "archive.org", "*.archive.org", "nupload.me", "*.nupload.me", "nupload.my", "*.nupload.my", "ww6.pelisplushd.to", "www.pelisplushd.la", "pelisplushd.la", "pelispanda.org", "tioplus.app", "vidhidefast.com", "*.vidhidefast.com", "vidhideplus.com", "*.vidhideplus.com", "callistanise.com", "*.callistanise.com", "raw.githubusercontent.com", "imdb-video.media-imdb.com"], capabilities: ["search", "home", "browse", "episodes", "resolve", "scopedSearch", "download", "channels", "screen"], fetchHosts: "any", streamHosts: "any", categories: ["movies", "series"], color: "#C62828", section: { label: "Latino", labelEn: "Latino" }, theme: { accent: "#BA2D2A", onAccent: "#FFFFFF", background: "#0B0707", surface: "#1A1212", highlight: "#F4C7C3" }, browser: true, telemetry: true, settings: [{ key: "langSection", type: "section", label: "Idioma y calidad", labelEn: "Language and quality", hint: "Qu\xE9 copia se abre primero cuando un t\xEDtulo tiene varias.", hintEn: "Which copy opens first when a title has several." }, { key: "preferred", type: "select", label: "Idioma preferido", labelEn: "Preferred language", default: "lat", options: [{ value: "lat", label: "Latino", labelEn: "Latin Spanish" }, { value: "esp", label: "Castellano", labelEn: "Spain Spanish" }, { value: "sub", label: "Subtitulado", labelEn: "Subtitled" }], hint: "Lo que cambies en el panel manda hasta que uses Restablecer all\xED.", hintEn: "Set in the player panel, it wins until you use Reset there." }, { key: "maxQuality", type: "select", label: "Calidad m\xE1xima", labelEn: "Maximum quality", default: "auto", options: [{ value: "auto", label: "Autom\xE1tica", labelEn: "Automatic" }, { value: "1080p", label: "Hasta 1080p", labelEn: "Up to 1080p" }, { value: "720p", label: "Hasta 720p", labelEn: "Up to 720p" }, { value: "480p", label: "Hasta 480p (ahorra datos)", labelEn: "Up to 480p (saves data)" }], hint: "Lo que cambies en el panel manda hasta que uses Restablecer all\xED.", hintEn: "Set in the player panel, it wins until you use Reset there." }, { key: "srcSection", type: "section", label: "Fuentes", labelEn: "Sources", hint: "Apaga una fuente si te da problemas.", hintEn: "Turn a source off if it gives you trouble." }, { key: "src_lamovie", type: "toggle", label: "LaMovie", labelEn: "LaMovie", default: true }, { key: "src_hackstore", type: "toggle", label: "HackStore", labelEn: "HackStore", default: true }, { key: "src_cinecalidad", type: "toggle", label: "CineCalidad", labelEn: "CineCalidad", default: true }, { key: "src_seriesmetro", type: "toggle", label: "SeriesMetro", labelEn: "SeriesMetro", default: true }, { key: "src_seriesflix", type: "toggle", label: "Seriesflix", labelEn: "Seriesflix", default: true }, { key: "src_embed69", type: "toggle", label: "Embed69", labelEn: "Embed69", default: true }, { key: "src_zoowomaniacos", type: "toggle", label: "Zoowomaniacos", labelEn: "Zoowomaniacos", default: true }, { key: "liveSection", type: "section", label: "En vivo", labelEn: "Live" }, { key: "liveSports", type: "toggle", label: "Eventos deportivos en vivo", labelEn: "Live sports events", default: true, hint: "Partidos y canales deportivos, al d\xEDa. Salen en En vivo.", hintEn: "Matches and sports channels, updated daily. Shown in Live." }, { key: "homeSection", type: "section", label: "Inicio", labelEn: "Home" }, { key: "homeRows", type: "toggle", label: "Filas en Inicio", labelEn: "Rows on Home", default: true, hint: "Muestra los estrenos de Latino en el Inicio de Kino.", hintEn: "Shows Latino's new releases on Kino's Home." }, { key: "toolsSection", type: "section", label: "Estado", labelEn: "Status", hint: "Cada fuente dice si respondi\xF3 en su \xFAltima consulta.", hintEn: "Each source says whether it answered its last request." }, { key: "health", type: "status", label: "Fuentes", labelEn: "Sources" }, { key: "probe", type: "action", label: "Probar fuentes ahora", labelEn: "Test the sources now" }, { key: "clearCache", type: "action", label: "Borrar cach\xE9", labelEn: "Clear cache" }, { key: "resetPrefs", type: "action", label: "Restablecer preferencias", labelEn: "Reset preferences", confirm: "\xBFVolver a los valores de f\xE1brica de Latino?", confirmEn: "Go back to Latino's default settings?" }], liveStreamHosts: "any", screen: { label: "Latino", labelEn: "Latino", icon: "movie", menuOpens: "screen", opensFrom: ["menu", "settings"], settingsButton: { label: "Abrir Latino", labelEn: "Open Latino" }, settingsIn: "both" }, provides: { catalog: { summary: "Titles this plugin finds, for the author's other plugins", calls: { search: { in: { q: "string", type: "string?", tmdb: "number?" }, out: "Item[]" }, episodes: { in: { ref: "string" }, out: "Episode[]" } }, types: { Item: { id: "string", ref: "string", title: "string", kind: "string", poster: "string?", backdrop: "string?", year: "string?", overview: "string?", tmdb: "number?" }, Episode: { season: "number", number: "number", ref: "string", title: "string?" } } } }, bundles: ["xuper-plugin/kino-plugin-kino-resolver", "kinotvapp/kino-plugin-imdb-api"], enhancements: { "40": { capabilities: ["trailer"] } } };
+var kino_plugin_default = { id: "latino", name: "Latino", version: "2.8.0", apiVersion: 31, recommends: ["xuper-plugin/kino-plugin-kino-resolver"], consumes: { resolver: { repo: "xuper-plugin/kino-plugin-kino-resolver", door: "resolver", calls: ["resolve", "normalizeHost", "rank"] }, imdb: { repo: "kinotvapp/kino-plugin-imdb-api", door: "imdb", calls: ["fromTmdb", "trailer"] } }, panel: { label: "Latino", labelEn: "Latino", iconFile: "panel-icon.png" }, entry: "plugin.js", icon: "icon.png", description: "Pel\xEDculas y series en espa\xF1ol latino, castellano o subtituladas desde varias fuentes, y una lista de canales de eventos deportivos en vivo", author: "xuper-plugin", homepage: "https://github.com/xuper-plugin/kino-plugin-latino", hosts: ["lamovie.org", "hackstore2.com", "www.cinecalidad.vg", "cinecalidad.vg", "www3.seriesmetro.net", "seriesmetro.net", "seriesflixhd.homes", "seriesflixhd.boats", "seriesflixhd.pw", "seriesflixhd.casa", "seriesflixhd.best", "embed69.org", "mg.homelabx.qzz.io", "image.tmdb.org", "zoowomaniacos.org", "goodstream.one", "*.goodstream.one", "vimeos.net", "*.vimeos.net", "vimeos.zip", "*.vimeos.zip", "hlswish.com", "*.hlswish.com", "streamwish.com", "*.streamwish.com", "streamwish.to", "*.streamwish.to", "strwish.com", "*.strwish.com", "wishembed.com", "*.wishembed.com", "filelions.com", "*.filelions.com", "hglink.to", "*.hglink.to", "vibuxer.com", "*.vibuxer.com", "vidhide.com", "*.vidhide.com", "vidhidepro.com", "*.vidhidepro.com", "dintezuvio.com", "*.dintezuvio.com", "minochinos.com", "*.minochinos.com", "filelions.to", "*.filelions.to", "morencius.com", "*.morencius.com", "fastream.to", "*.fastream.to", "voe.sx", "*.voe.sx", "ok.ru", "*.ok.ru", "archive.org", "*.archive.org", "nupload.me", "*.nupload.me", "nupload.my", "*.nupload.my", "ww6.pelisplushd.to", "www.pelisplushd.la", "pelisplushd.la", "pelispanda.org", "tioplus.app", "vidhidefast.com", "*.vidhidefast.com", "vidhideplus.com", "*.vidhideplus.com", "callistanise.com", "*.callistanise.com", "raw.githubusercontent.com", "imdb-video.media-imdb.com"], capabilities: ["search", "home", "browse", "episodes", "resolve", "scopedSearch", "download", "channels", "screen"], fetchHosts: "any", streamHosts: "any", categories: ["movies", "series"], color: "#C62828", section: { label: "Latino", labelEn: "Latino" }, theme: { accent: "#BA2D2A", onAccent: "#FFFFFF", background: "#0B0707", surface: "#1A1212", highlight: "#F4C7C3" }, browser: true, telemetry: true, settings: [{ key: "langSection", type: "section", label: "Idioma y calidad", labelEn: "Language and quality", hint: "Qu\xE9 copia se abre primero cuando un t\xEDtulo tiene varias.", hintEn: "Which copy opens first when a title has several." }, { key: "preferred", type: "select", label: "Idioma preferido", labelEn: "Preferred language", default: "lat", options: [{ value: "lat", label: "Latino", labelEn: "Latin Spanish" }, { value: "esp", label: "Castellano", labelEn: "Spain Spanish" }, { value: "sub", label: "Subtitulado", labelEn: "Subtitled" }], hint: "Lo que cambies en el panel manda hasta que uses Restablecer all\xED.", hintEn: "Set in the player panel, it wins until you use Reset there." }, { key: "maxQuality", type: "select", label: "Calidad m\xE1xima", labelEn: "Maximum quality", default: "auto", options: [{ value: "auto", label: "Autom\xE1tica", labelEn: "Automatic" }, { value: "1080p", label: "Hasta 1080p", labelEn: "Up to 1080p" }, { value: "720p", label: "Hasta 720p", labelEn: "Up to 720p" }, { value: "480p", label: "Hasta 480p (ahorra datos)", labelEn: "Up to 480p (saves data)" }], hint: "Lo que cambies en el panel manda hasta que uses Restablecer all\xED.", hintEn: "Set in the player panel, it wins until you use Reset there." }, { key: "srcSection", type: "section", label: "Fuentes", labelEn: "Sources", hint: "Apaga una fuente si te da problemas.", hintEn: "Turn a source off if it gives you trouble." }, { key: "src_lamovie", type: "toggle", label: "LaMovie", labelEn: "LaMovie", default: true }, { key: "src_hackstore", type: "toggle", label: "HackStore", labelEn: "HackStore", default: true }, { key: "src_cinecalidad", type: "toggle", label: "CineCalidad", labelEn: "CineCalidad", default: true }, { key: "src_seriesmetro", type: "toggle", label: "SeriesMetro", labelEn: "SeriesMetro", default: true }, { key: "src_seriesflix", type: "toggle", label: "Seriesflix", labelEn: "Seriesflix", default: true }, { key: "src_embed69", type: "toggle", label: "Embed69", labelEn: "Embed69", default: true }, { key: "src_zoowomaniacos", type: "toggle", label: "Zoowomaniacos", labelEn: "Zoowomaniacos", default: true }, { key: "liveSection", type: "section", label: "En vivo", labelEn: "Live" }, { key: "liveSports", type: "toggle", label: "Eventos deportivos en vivo", labelEn: "Live sports events", default: true, hint: "Partidos y canales deportivos, al d\xEDa. Salen en En vivo.", hintEn: "Matches and sports channels, updated daily. Shown in Live." }, { key: "homeSection", type: "section", label: "Inicio", labelEn: "Home" }, { key: "homeRows", type: "toggle", label: "Filas en Inicio", labelEn: "Rows on Home", default: true, hint: "Muestra los estrenos de Latino en el Inicio de Kino.", hintEn: "Shows Latino's new releases on Kino's Home." }, { key: "toolsSection", type: "section", label: "Estado", labelEn: "Status", hint: "Cada fuente dice si respondi\xF3 en su \xFAltima consulta.", hintEn: "Each source says whether it answered its last request." }, { key: "health", type: "status", label: "Fuentes", labelEn: "Sources" }, { key: "probe", type: "action", label: "Probar fuentes ahora", labelEn: "Test the sources now" }, { key: "clearCache", type: "action", label: "Borrar cach\xE9", labelEn: "Clear cache" }, { key: "resetPrefs", type: "action", label: "Restablecer preferencias", labelEn: "Reset preferences", confirm: "\xBFVolver a los valores de f\xE1brica de Latino?", confirmEn: "Go back to Latino's default settings?" }], liveStreamHosts: "any", screen: { label: "Latino", labelEn: "Latino", icon: "movie", menuOpens: "screen", opensFrom: ["menu", "settings"], settingsButton: { label: "Abrir Latino", labelEn: "Open Latino" }, settingsIn: "both" }, provides: { catalog: { summary: "Titles this plugin finds, for the author's other plugins", calls: { search: { in: { q: "string", type: "string?", tmdb: "number?" }, out: "Item[]" }, episodes: { in: { ref: "string" }, out: "Episode[]" } }, types: { Item: { id: "string", ref: "string", title: "string", kind: "string", poster: "string?", backdrop: "string?", year: "string?", overview: "string?", tmdb: "number?" }, Episode: { season: "number", number: "number", ref: "string", title: "string?" } } } }, bundles: ["xuper-plugin/kino-plugin-kino-resolver", "kinotvapp/kino-plugin-imdb-api"], enhancements: { "40": { capabilities: ["trailer"] } } };
 
 // src/util/hosts.js
 function hostMatcher(entries) {
@@ -1555,20 +1555,20 @@ function hostMatcher(entries) {
     if (h.startsWith("*.")) suffixes.push(h.slice(1));
     else exact.add(h);
   }
-  return (host) => {
-    const h = String(host || "").toLowerCase();
+  return (host2) => {
+    const h = String(host2 || "").toLowerCase();
     return exact.has(h) || suffixes.some((s) => h.length > s.length && h.endsWith(s));
   };
 }
 var hostDeclared = hostMatcher(kino_plugin_default.hosts);
 function urlDeclared(url) {
-  let host;
+  let host2;
   try {
-    host = new URL(url).hostname;
+    host2 = new URL(url).hostname;
   } catch (_) {
     return false;
   }
-  return hostDeclared(host);
+  return hostDeclared(host2);
 }
 
 // src/util/http.js
@@ -3240,7 +3240,9 @@ function brand(cfg) {
     crossAxisAlignment: "center",
     children: [
       ...cfg.logo ? [{ type: "Image", key: "logo", url: cfg.logo, aspect: cfg.logoAspect || "1:1", fit: "contain", h: 32, alt: cfg.name, altEn: cfg.nameEn || cfg.name }] : [],
-      { type: "Text", key: "name", style: "h4", text: cfg.name, textEn: cfg.nameEn || cfg.name }
+      // std 1.11.1: one line, never wrapped under the bar's buttons; `nameStyle` (Kino's text styles, per size class) for a
+      // long name or a bar with more buttons.
+      { type: "Text", key: "name", style: cfg.nameStyle || "h4", maxLines: 1, text: cfg.name, textEn: cfg.nameEn || cfg.name }
     ]
   };
 }
@@ -3320,7 +3322,7 @@ var rail = (r, key, words, headers) => ({
   items: r.items,
   ...withHeaders(headers)
 });
-function browseView(cfg, { tab, data, recent, pending, failed, searching = false, device = "phone", own = null, ownActions = [] }) {
+function browseView(cfg, { tab, data, recent, pending, failed, searching = false, device = "phone", own = null, ownActions = [], ownNodes = [], ownTop = [] }) {
   const tv = device === "tv";
   const tabs2 = own ? [cfg.tabs[0]] : cfg.tabs;
   const active = tabs2.some((t2) => t2.id === tab) ? tab : tabs2[0].id;
@@ -3378,7 +3380,9 @@ function browseView(cfg, { tab, data, recent, pending, failed, searching = false
     appBar,
     body: { type: "Column", key: "page", children: [
       ...withTabs && !tv ? [{ type: "Column", key: "tabsRow", padding: { compact: 0, expanded: 24 }, children: [tabBar(tabs2, active)] }] : [],
-      { type: "SingleChildScrollView", key: "browse-" + active, flex: 1, children: ownBlocks ? ownBlocks.filter((b) => b && Array.isArray(b.nodes) && b.nodes.length).flatMap((b, i) => b.edge ? b.nodes : [{ type: "Column", key: "block-" + i, padding: { compact: 12, expanded: 24 }, gap: 16, crossAxisAlignment: "stretch", children: b.nodes }]) : [...banner ? [banner] : [], { type: "Column", padding: { compact: 12, expanded: 24 }, gap: 16, children: body }] }
+      { type: "SingleChildScrollView", key: "browse-" + active, flex: 1, children: ownBlocks ? ownBlocks.filter((b) => b && Array.isArray(b.nodes) && b.nodes.length).flatMap((b, i) => b.edge ? b.nodes : [{ type: "Column", key: "block-" + i, padding: { compact: 12, expanded: 24 }, gap: 16, crossAxisAlignment: "stretch", children: b.nodes }]) : [...banner ? [banner] : [], { type: "Column", padding: { compact: 12, expanded: 24 }, gap: 16, children: [...Array.isArray(ownTop) ? ownTop : [], ...body] }] },
+      // std 1.11.0: the plugin's own nodes (extras.nodes): pop-ups declared in the tree, drawn only once opened.
+      ...Array.isArray(ownNodes) ? ownNodes : []
     ] },
     ...pending ? { every: { ms: POLL_MS, event: "tick" } } : {}
   };
@@ -3529,6 +3533,199 @@ function makeMetaCache({ kino: kino2, titleOf: titleOf2 = (c) => c.title, typeOf
   return { known, asked, dress: dress2, fill: fill3, usable, tmdbPictures };
 }
 
+// src/std/telegram.js
+var CONFIG_URL = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/config.json";
+var TG_URL = "https://t.me/Kinoapptv";
+var IMG_TV = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/telegram/welcome-tv.jpg";
+var IMG_PHONE = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/telegram/welcome-phone.jpg";
+var KEY3 = "tgSeen";
+var CFG_KEY = "tgConfig";
+var CFG_TTL_MS = 5 * 60 * 1e3;
+var CFG_TIMEOUT_MS = 8e3;
+var CFG_RETRY_MS = 60 * 1e3;
+var host = (k) => k || globalThis.kino;
+var isHttps = (s) => typeof s === "string" && s.length <= 2048 && /^https:\/\/[^\s/]+\.[^\s/]+\/\S*$/.test(s);
+var isTgUrl = (s) => isHttps(s) && (s.startsWith("https://t.me/") || s.startsWith("https://telegram.me/"));
+function tgParse(t2) {
+  if (!t2 || typeof t2 !== "object" || Array.isArray(t2)) return null;
+  if (!isTgUrl(t2.url) || !isHttps(t2.imageTv) || !isHttps(t2.imagePhone)) return null;
+  if (!Number.isInteger(t2.welcomeVersion) || t2.welcomeVersion < 1) return null;
+  const exclude = t2.exclude === void 0 ? [] : t2.exclude;
+  if (!Array.isArray(exclude) || !exclude.every((x) => typeof x === "string")) return null;
+  return {
+    enabled: t2.enabled === true,
+    welcome: t2.welcome === true,
+    button: t2.button === true,
+    welcomeVersion: t2.welcomeVersion,
+    url: t2.url,
+    imageTv: t2.imageTv,
+    imagePhone: t2.imagePhone,
+    exclude
+  };
+}
+var readCache3 = (k) => {
+  try {
+    const o = JSON.parse(host(k).storage.get(CFG_KEY) || "null");
+    return o && typeof o === "object" && Number.isFinite(o.at) ? o : null;
+  } catch (_) {
+    return null;
+  }
+};
+async function tgLoad(k) {
+  const now = Date.now();
+  const kept = readCache3(k);
+  if (kept && kept.cfg && now - kept.at >= 0 && now - kept.at < CFG_TTL_MS) return tgParse(kept.cfg);
+  if (kept && Number.isFinite(kept.failAt) && now - kept.failAt >= 0 && now - kept.failAt < CFG_RETRY_MS) return kept.cfg ? tgParse(kept.cfg) : null;
+  try {
+    const r = await host(k).fetch(CONFIG_URL, { timeoutMs: CFG_TIMEOUT_MS });
+    if (!r || !r.ok) throw new Error("config " + (r && r.status));
+    let o = null;
+    try {
+      o = JSON.parse(await r.text());
+    } catch (_) {
+      o = null;
+    }
+    const cfg = tgParse(o && o.telegram);
+    try {
+      host(k).storage.set(CFG_KEY, JSON.stringify({ at: now, cfg }));
+    } catch (_) {
+    }
+    return cfg;
+  } catch (_) {
+    const cfg = kept && kept.cfg ? tgParse(kept.cfg) : null;
+    try {
+      host(k).storage.set(CFG_KEY, JSON.stringify({ at: kept && kept.cfg ? kept.at : 0, cfg, failAt: now }));
+    } catch (_2) {
+    }
+    return cfg;
+  }
+}
+function tgShouldWelcome(cfg, k) {
+  if (!cfg) return false;
+  try {
+    const o = JSON.parse(host(k).storage.get(KEY3) || "null");
+    const v = o && Number.isInteger(o.v) ? o.v : o ? 0 : -1;
+    return v < cfg.welcomeVersion;
+  } catch (_) {
+    return false;
+  }
+}
+function tgMarkWelcomed(v, k) {
+  try {
+    host(k).storage.set(KEY3, JSON.stringify({ at: Date.now(), v }));
+  } catch (_) {
+  }
+}
+function tgPlainHome(ev) {
+  const r = ev && ev.route;
+  return !r || (r.name == null || r.name === "main") && !(r.args && typeof r.args === "object" && Object.keys(r.args).length);
+}
+async function tgOpen(answer, ev, { id: id12, allowWelcome = true, kino: k } = {}) {
+  const base = answer && typeof answer === "object" ? answer : {};
+  let tg = null;
+  try {
+    const cfg = typeof id12 === "string" && id12 ? await tgLoad(k) : null;
+    if (cfg && cfg.enabled && !cfg.exclude.includes(id12)) {
+      const welcome = !!allowWelcome && cfg.welcome && tgShouldWelcome(cfg, k);
+      const tv = !!ev && ev.device === "tv";
+      tg = { fab: cfg.button, welcome, url: cfg.url, img: tv ? cfg.imageTv : cfg.imagePhone };
+    }
+  } catch (_) {
+    tg = null;
+  }
+  return { ...base, state: { ...base.state || {}, tg } };
+}
+var tgOf = (ctx) => {
+  const t2 = ctx && ctx.state && ctx.state.tg;
+  return t2 && typeof t2 === "object" && isTgUrl(t2.url) && isHttps(t2.img) ? t2 : null;
+};
+var LINK_TITLE = { es: "Vas a salir al grupo de Telegram oficial de Kino", en: "You will go to Kino's official Telegram group" };
+var goUrl = (url, lang) => ({ go: { url: { href: url, title: lang === "en" ? LINK_TITLE.en : LINK_TITLE.es } } });
+var JOIN = { event: "tgJoin", arg: "join" };
+var CLOSE = { event: "tgJoin", arg: "close" };
+function tgWelcomeView(ctx) {
+  const tv = !!ctx && ctx.device === "tv";
+  const t2 = tgOf(ctx);
+  const image = {
+    type: "Image",
+    key: "tgWelcomeImage",
+    url: t2 ? t2.img : tv ? IMG_TV : IMG_PHONE,
+    aspect: tv ? "16:9" : "3:4",
+    fit: "contain",
+    alt: "\xDAnete a Kino en Telegram",
+    altEn: "Join Kino on Telegram"
+  };
+  const picture = tv ? { ...image, maxWidth: 560 } : { type: "Card", key: "tgWelcomeCard", flush: true, maxWidth: 400, onTap: JOIN, children: [image] };
+  const close = {
+    type: tv ? "ElevatedButton" : "Button",
+    ...tv ? {} : { variant: "secondary" },
+    key: "tgClose",
+    icon: "arrow_forward",
+    labelText: "Continuar",
+    labelTextEn: "Continue",
+    onPressed: CLOSE,
+    ...tv ? { autofocus: true } : {}
+  };
+  const corner = {
+    type: "IconButton",
+    key: "tgCloseX",
+    icon: "close",
+    labelText: "Cerrar",
+    labelTextEn: "Close",
+    onPressed: CLOSE,
+    positioned: { top: 8, right: 8 }
+  };
+  const framed = { type: "Stack", key: "tgWelcomeFrame", children: [picture, corner] };
+  const buttons = tv ? [close] : [{ type: "ElevatedButton", key: "tgJoinButton", icon: "send", labelText: "Unirme", labelTextEn: "Join", onPressed: JOIN }, close];
+  return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{
+    type: "Column",
+    key: "tgWelcomeColumn",
+    padding: { compact: 16, expanded: 24 },
+    gap: 16,
+    crossAxisAlignment: "center",
+    children: [
+      framed,
+      { type: "Row", key: "tgWelcomeButtons", gap: 12, mainAxisAlignment: "center", children: buttons }
+    ]
+  }] };
+}
+function tgFab(ctx) {
+  const t2 = tgOf(ctx);
+  return { type: "FloatingActionButton", key: "tgFab", icon: "send", labelText: "Telegram", labelTextEn: "Telegram", onPressed: goUrl(t2 ? t2.url : TG_URL, ctx && ctx.lang) };
+}
+function tgHandle(event, k) {
+  const name12 = event && (event.name != null ? event.name : event.event);
+  if (name12 !== "tgJoin") return null;
+  const t2 = tgOf(event);
+  if (!t2) return null;
+  const closing = event.arg === "close";
+  if (!closing && !t2.welcome) return goUrl(t2.url, event.lang);
+  const kept = readCache3(k);
+  const cfg = kept && tgParse(kept.cfg);
+  if (cfg) tgMarkWelcomed(cfg.welcomeVersion, k);
+  const state = { state: { tg: { ...t2, welcome: false } } };
+  return closing ? state : { ...goUrl(t2.url, event.lang), ...state };
+}
+function tgDecorate(tree, ctx) {
+  const t2 = tgOf(ctx);
+  if (!t2 || !t2.fab && !t2.welcome || !tree || typeof tree !== "object") return tree;
+  if (t2.welcome) {
+    return {
+      type: "Scaffold",
+      ...tree.type === "Scaffold" && tree.appBar ? { appBar: tree.appBar } : {},
+      ...tree.every ? { every: tree.every } : {},
+      ...tree.lifecycle ? { lifecycle: tree.lifecycle } : {},
+      body: tgWelcomeView(ctx)
+    };
+  }
+  if (tree.type !== "Scaffold") {
+    if (Array.isArray(tree.children) && tree.children.some((n) => n && n.type === "FloatingActionButton")) return tree;
+    const { every, lifecycle, layout, ...inner } = tree;
+    return tgDecorate({ type: "Scaffold", ...every ? { every } : {}, ...lifecycle ? { lifecycle } : {}, ...layout ? { layout } : {}, body: inner }, ctx);
+  }
+  return tree.floatingActionButton ? tree : { ...tree, floatingActionButton: tgFab(ctx) };
+}
+
 // src/std/index.js
 var TAB_KEY = "browseTab";
 var SNAP_PREFIX = "browse1:";
@@ -3561,8 +3758,8 @@ function snapshotRows(text5, tab, now = Date.now()) {
   return o.rows;
 }
 var lastSource = null;
-function makeStandardScreen({ kino: kino2, name: name12, nameEn, logo = null, logoAspect = "1:1", needsResolver, hasSettings, tabs: tabs2, loadTab, homeKey = null, titleOf: titleOf2, typeOf, tmdbPictures = false, imageHeaders = null, searchHere = null, page: page3 = null, barSearch = true, backArrow = true, snapshot = null }) {
-  const cfg = { name: name12, nameEn, logo, logoAspect, imageHeaders, hasSettings: !!hasSettings, barSearch: barSearch !== false, backArrow: backArrow !== false, tabs: Array.isArray(tabs2) && tabs2.length > 0 ? tabs2 : DEFAULT_TABS };
+function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = null, logo = null, logoAspect = "1:1", needsResolver, hasSettings, tabs: tabs2, loadTab, homeKey = null, titleOf: titleOf2, typeOf, tmdbPictures = false, imageHeaders = null, searchHere = null, page: page3 = null, extras = null, barSearch = true, backArrow = true, snapshot = null, pluginId = null }) {
+  const cfg = { name: name12, nameEn, nameStyle, logo, logoAspect, imageHeaders, hasSettings: !!hasSettings, barSearch: barSearch !== false, backArrow: backArrow !== false, tabs: Array.isArray(tabs2) && tabs2.length > 0 ? tabs2 : DEFAULT_TABS };
   const TAB_IDS = cfg.tabs.map((t2) => t2.id);
   lastSource = { tabs: cfg.tabs, loadTab, titleOf: titleOf2, typeOf };
   async function fromSnapshot2(tab) {
@@ -3731,9 +3928,21 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, logo = null, lo
         ownActions: page3.actions ? page3.actions({ ...c, state: st }) || [] : []
       });
       const every = page3.every ? page3.every({ ...c, state: st }) : null;
-      return every ? { ...tree, every } : tree;
+      return tgDecorate(every ? { ...tree, every } : tree, c);
     }
-    return browseView(cfg, { tab, data, recent: meta.dress(recentOf(readKeys(), loaded)), pending, failed: !!(st.failed && st.failed[tab]), searching, device });
+    const x = { ...c, state: st };
+    return tgDecorate(browseView(cfg, {
+      tab,
+      data,
+      recent: meta.dress(recentOf(readKeys(), loaded)),
+      pending,
+      failed: !!(st.failed && st.failed[tab]),
+      searching,
+      device,
+      ownActions: extras && extras.actions ? extras.actions(x) || [] : [],
+      ownNodes: extras && extras.nodes ? extras.nodes(x) || [] : [],
+      ownTop: extras && extras.top ? extras.top(x) || [] : []
+    }), c);
   }
   function cutShort() {
     try {
@@ -3765,7 +3974,13 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, logo = null, lo
     return data !== null;
   }
   const events = {
+    // std 1.12.0: the owner's Telegram switch (state.tg: the home's floating button) and its welcome, once per device, only on a
+    // plain opening of the home, never under the resolver gate.
     async open(ev) {
+      const gated = needsResolver && !(ev.installed && ev.installed[RESOLVER_REPO2]);
+      return tgOpen(await events.openHome(ev), ev, { id: pluginId, kino: kino2, allowWelcome: tgPlainHome(ev) && !gated });
+    },
+    async openHome(ev) {
       if (page3) {
         let patch = {};
         try {
@@ -3895,9 +4110,11 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, logo = null, lo
   async function screenEvent2(ev) {
     const e = ev || {};
     const name13 = e.name != null ? e.name : e.event;
-    const own = page3 && page3.events && typeof name13 === "string" && Object.hasOwn(page3.events, name13) && !Object.hasOwn(events, name13) ? page3.events[name13] : null;
+    if (name13 === "tgJoin") return tgHandle(e, kino2);
+    const ownEvents = page3 && page3.events ? page3.events : extras && extras.events ? extras.events : null;
+    const own = ownEvents && typeof name13 === "string" && Object.hasOwn(ownEvents, name13) && !Object.hasOwn(events, name13) ? ownEvents[name13] : null;
     if (own) return await own({ ...e, state: e.state || {} }) ?? null;
-    const handler = typeof name13 === "string" && name13 !== "openTabs" && Object.hasOwn(events, name13) ? events[name13] : null;
+    const handler = typeof name13 === "string" && name13 !== "openTabs" && name13 !== "openHome" && Object.hasOwn(events, name13) ? events[name13] : null;
     return handler ? await handler({ ...e, state: e.state || {} }) ?? null : null;
   }
   return { screen: screen2, screenEvent: screenEvent2, notePlayed };
@@ -4447,7 +4664,7 @@ function sectionTree(ctx, data, section2) {
 // src/data/home.js
 var getKino = () => globalThis.kino;
 var REPO = "xuper-plugin/kino-plugin-latino";
-var KEY3 = "ui1:home";
+var KEY4 = "ui1:home";
 var SEEN_KEY = "recent1";
 var MAX_AGE_MS = 3 * 60 * 60 * 1e3;
 var TABS2 = [["inicio", "home"], ["peliculas", "m"], ["series", "s"]];
@@ -4525,7 +4742,7 @@ var withSeen = (d) => {
 function readHome() {
   if (memo2) return memo2;
   try {
-    const t2 = getKino().storage.get(KEY3);
+    const t2 = getKino().storage.get(KEY4);
     const d = t2 ? unpack(JSON.parse(t2)) : null;
     if (d) memo2 = d;
   } catch {
@@ -4618,7 +4835,7 @@ function keep(data) {
     }
     if (utf8(text5) <= limits.maxBytes) {
       for (const k of OLD_STD_KEYS) kino2.storage.remove(k);
-      kino2.storage.set(KEY3, text5, { ttlMs: KEEP_TTL_MS });
+      kino2.storage.set(KEY4, text5, { ttlMs: KEEP_TTL_MS });
     }
   } catch {
   }
@@ -5488,6 +5705,7 @@ async function resolve(ref) {
 }
 var std = null;
 var standard = () => std ?? (std = makeStandardScreen({
+  pluginId: "latino",
   snapshot: "xuper-plugin/kino-plugin-latino",
   kino: getKino2(),
   name: "Latino",
@@ -5515,7 +5733,8 @@ async function screen(ctx) {
   const data = readHome();
   const st = c.state || {};
   const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
-  return sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section2);
+  const tree = sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section2);
+  return section2 === "home" ? tgDecorate(tree, c) : tree;
 }
 function navigate(ev, section2) {
   const state = ev && ev.state || {};
@@ -5537,10 +5756,10 @@ async function screenEvent(ev) {
         return { go: { url: { href: name12 === "pwKofi" ? KOFI : CAFECITO, title: "Latino" } } };
       case "pwEnter":
         if (!isSupporter()) enter();
-        return screenEvent({ ...e, name: "open" });
+        return screenEvent({ ...e, name: "open", tgAfterPaywall: true });
       case "open":
         if (!isSupporter()) return { state: {}, ...welcomeShows(e) ? { focus: "pwEnter" } : {} };
-        return { state: { homeLoad: homeStale(), homeFailed: false } };
+        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false } }, e, { id: "latino", kino: getKino2(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
       case HOME_TICK:
         try {
           await loadHome({ force: state.homeForce === true });

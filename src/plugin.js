@@ -23,6 +23,7 @@ import { missingSeasons, markEpisodes } from "./availability.js";
 import { callDeadline } from "./util/time.js";
 import { clearPrefs } from "./panel/state.js";
 import { makeStandardScreen } from "./std/index.js";
+import { tgOpen, tgPlainHome, tgDecorate } from "./std/telegram.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
 import { isSection, navSection } from "./ui/shell.js";
 import { menuView, fromOf } from "./ui/menu.js";
@@ -263,7 +264,7 @@ export async function resolve(ref) {
 
 // Latino delegates every hoster to kino-resolver (src/resolver.js refuses with needResolver while it is missing), so the screen is the install gate until it is installed.
 let std = null;
-const standard = () => (std ??= makeStandardScreen({ snapshot: "xuper-plugin/kino-plugin-latino",
+const standard = () => (std ??= makeStandardScreen({ pluginId: "latino", snapshot: "xuper-plugin/kino-plugin-latino",
   kino: getKino(), name: "Latino", logo: LOGO, logoAspect: LOGO_ASPECT, needsResolver: true, hasSettings: true,
   tabs: [
     { id: "inicio", label: "Inicio", labelEn: "Home" },
@@ -292,7 +293,8 @@ export async function screen(ctx) {
   // (not after a failed read: its Retry banner is there)
   const st = c.state || {};
   const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
-  return sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
+  const tree = sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
+  return section === "home" ? tgDecorate(tree, c) : tree; // the Telegram button and welcome: the home section only
 }
 
 /** A "nav.<section>" event picks a section; from a pushed Ajustes page it also pops it. */
@@ -320,11 +322,11 @@ export async function screenEvent(ev) {
         return { go: { url: { href: name === "pwKofi" ? KOFI : CAFECITO, title: "Latino" } } };
       case "pwEnter": // no payment required: the welcome is only an invitation
         if (!isSupporter()) enter();
-        return screenEvent({ ...e, name: "open" });
+        return screenEvent({ ...e, name: "open", tgAfterPaywall: true }); // the welcome picture waits for a later opening
       case "open":
         // the welcome: the TV opens on Ingresar, not on the Close (only when the welcome is what draws: not over the resolver gate)
         if (!isSupporter()) return { state: {}, ...(welcomeShows(e) ? { focus: "pwEnter" } : {}) };
-        return { state: { homeLoad: homeStale(), homeFailed: false } };
+        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false } }, e, { id: "latino", kino: getKino(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
       case HOME_TICK:
         try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
           try { getKino().log("[latino]", "home failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }

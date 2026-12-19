@@ -17,11 +17,11 @@ function setup() {
 }
 const installed = { [RESOLVER_REPO]: true };
 
-test("Ingresar lets the person in at once, with no request", async () => {
+test("Ingresar lets the person in at once, with no request (but the Telegram switch)", async () => {
   const { kino, calls } = setup();
   await screenEvent({ name: "pwEnter", state: {} });
   assert.ok(JSON.parse(kino.storage.get("supporter")).at > 0);
-  assert.equal(calls.length, 0);
+  assert.deepEqual(calls.filter((u) => !u.endsWith("/kino-assets/main/config.json")), [], "only the Telegram switch may be read");
   assert.doesNotMatch(JSON.stringify(await screen({ state: {}, device: "phone", installed })), /"pwEnter"/, "the welcome is gone");
 });
 
