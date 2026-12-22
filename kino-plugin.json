@@ -1,7 +1,7 @@
 {
   "id": "latino",
   "name": "Latino",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "apiVersion": 31,
   "recommends": [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -388,7 +388,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "691efc296d457f9030c5279cf99dd5a0a126e82c495313dc8aae8813de8afc8f9a974a50f8d8faf649294bca03fce302045f160fad1bc0e64e8ecb5fde9f700b"
+    "value": "2eb53a2f084f222682ca704c44d36ae0aeb6e869f60f02d1b4a2322af90236a768988950b6a2c314b0b7191d32bb10df2feb5184396025051156e4c3a7448c0b"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver",
