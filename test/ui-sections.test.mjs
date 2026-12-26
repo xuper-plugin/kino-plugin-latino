@@ -140,7 +140,7 @@ test("Review Focus 1: first run with no snapshot and no network: skeleton and a 
   const opened = await plugin.screenEvent({ name: "open", state: {}, device: "phone" });
   assert.equal(opened.state.homeLoad, true);
   const tick = await plugin.screenEvent({ name: "homeTick", state: { homeLoad: true }, device: "phone" });
-  assert.deepEqual(tick.state, { homeLoad: false, homeFailed: true, homeForce: false });
+  assert.deepEqual(tick.state, { vcTried: true, homeLoad: false, homeFailed: true, homeForce: false });
   const failed = await plugin.screen(c({ state: tick.state }));
   assert.deepEqual(check(failed).dropped, []);
   assert.ok(nodes(failed).some((n) => n.key === "loadFailed" && n.action.onTap === "homeRetry"));
@@ -185,7 +185,7 @@ test("plugin.screenEvent: nav.*, the TV's tabs, the menu's Back, Reload, Ajustes
   assert.deepEqual([reload.state.homeLoad, reload.state.homeForce], [true, true]);
   assert.ok(reload.toast);
   const tick = await ev({ name: "homeTick", state: { homeLoad: true, homeForce: true } });
-  assert.deepEqual(tick.state, { homeLoad: false, homeFailed: false, homeForce: false });
+  assert.deepEqual(tick.state, { vcTried: true, homeLoad: false, homeFailed: false, homeForce: false });
   assert.deepEqual(await ev({ name: "openSettings" }), { route: { push: "settings" }, state: { fromBrowse: true } });
   const pop = await ev({ name: "nav.home", route: { name: "settings" }, state: { section: "home" } });
   assert.deepEqual(pop.route, { pop: true });
@@ -244,7 +244,7 @@ test("loadHome settles inside its budget when the network hangs (Kino cuts an ev
     const t = Date.now();
     const tick = await plugin.screenEvent({ name: "homeTick", state: { homeLoad: true }, device: "phone" });
     const took = Date.now() - t;
-    assert.deepEqual(tick.state, { homeLoad: false, homeFailed: true, homeForce: false });
+    assert.deepEqual(tick.state, { vcTried: true, homeLoad: false, homeFailed: true, homeForce: false });
     assert.ok(took < 2500, "took " + took);
   } finally { limits.loadMs = saved; }
 });

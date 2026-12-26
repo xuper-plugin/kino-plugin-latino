@@ -2,8 +2,9 @@
 // grid. They are pure views of HomeData (src/data/home.js loads it by an event) and `sectionTree` keeps the last tree of each section.
 import { caps } from "./caps.js";
 import { shell, sp } from "./shell.js";
-import { homeView, sectionRoot } from "./home.js";
+import { homeView, sectionRoot, askVideoclub } from "./home.js";
 import { tvHomeView } from "./tv.js";
+import { readVideoclub } from "../data/videoclub.js";
 
 const KIND = { "kind.m": ["m", "movie"], "kind.s": ["s", "series"] };
 const twin = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
@@ -56,7 +57,8 @@ const CACHE_MAX = 24;
 const cache = new Map();
 /** What the tree of [data] depends on: the load (at) and the history (seenAt). */
 export const dataVersion = (data) => (data ? JSON.stringify([data.at, data.seenAt]) : "none");
-const cacheKey = (ctx, section, data) => JSON.stringify([section, (ctx && ctx.device) || "phone", caps(ctx), dataVersion(data)]);
+const cacheKey = (ctx, section, data) => JSON.stringify([section, (ctx && ctx.device) || "phone", caps(ctx), dataVersion(data),
+  ...(section === "home" ? [(ctx && ctx.lang) || "", (readVideoclub() || {}).at, askVideoclub(ctx)] : [])]);
 /** Forgets the kept trees (tests start clean). */
 export const clearTreeCache = () => cache.clear();
 

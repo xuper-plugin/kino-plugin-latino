@@ -27,9 +27,10 @@ import { tgOpen, tgPlainHome, tgDecorate } from "./std/telegram.js";
 import { LOGO, LOGO_ASPECT } from "./logo.js";
 import { isSection, navSection } from "./ui/shell.js";
 import { menuView, fromOf } from "./ui/menu.js";
-import { sectionTree } from "./ui/section.js";
-import { isHomeTick, HOME_TICK, HOME_RETRY, nextHomeGen } from "./ui/home.js";
-import { readHome, homeStale, loadHome } from "./data/home.js";
+import { sectionTree, clearTreeCache } from "./ui/section.js";
+import { isHomeTick, HOME_TICK, HOME_RETRY, PIN_YES, PIN_NO, nextHomeGen } from "./ui/home.js";
+import { readVideoclub, videoclubStale, ensureVideoclub } from "./data/videoclub.js";
+import { readHome, homeStale, loadHome, limits } from "./data/home.js";
 import { isSupporter, enter, paywallView, KOFI, CAFECITO } from "./paywall.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
 
@@ -327,15 +328,39 @@ export async function screenEvent(ev) {
         // the welcome: the TV opens on Ingresar, not on the Close (only when the welcome is what draws: not over the resolver gate)
         if (!isSupporter()) return { state: {}, ...(welcomeShows(e) ? { focus: "pwEnter" } : {}) };
         return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false } }, e, { id: "latino", kino: getKino(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
-      case HOME_TICK:
-        try { await loadHome({ force: state.homeForce === true }); return { state: { homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
-          try { getKino().log("[latino]", "home failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
-          return { state: { homeLoad: false, homeFailed: true, homeForce: false } };
+      case HOME_TICK: {
+        // videoclub.json comes in beside the home, never before it; a tick that was only for it ends here
+        let extra = null;
+        const w = {};
+        if (e.device !== "tv" && (state.homeForce === true || (!state.vcTried && videoclubStale()))) {
+          extra = ensureVideoclub(limits.loadMs);
+          w.vcTried = true;
+          if (!state.homeLoad && readHome() && !homeStale()) { await extra; return { state: w }; }
         }
+        try { await loadHome({ force: state.homeForce === true }); await extra; return { state: { ...w, homeLoad: false, homeFailed: false, homeForce: false } }; } catch (err) {
+          try { getKino().log("[latino]", "home failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+          await extra;
+          return { state: { ...w, homeLoad: false, homeFailed: true, homeForce: false } };
+        }
+      }
+      case "dice": { // "¿No sabes qué llevar?": any title of the shelves, never the same one twice in a row
+        const vc = readVideoclub();
+        const pool = vc ? [...new Map(vc.shelves.flatMap((s) => s.items).map((c) => [c.id, c])).values()].filter((c) => c.id !== state.dice) : [];
+        if (!pool.length) return {};
+        const c = pool[Math.floor(Math.random() * pool.length)];
+        return { state: { dice: c.id }, go: { title: { ref: c.ref, kind: c.kind, id: c.id, title: c.title } } };
+      }
+      case PIN_YES:
+      case PIN_NO: { // the "put it on your home screen" row: asked once; Add pins Kino's launcher shortcut
+        try { getKino().storage.set("pin1", "1"); } catch { /* no storage: the row stays */ }
+        clearTreeCache();
+        return name === PIN_YES ? { state: { pinDone: 1 }, go: { addShortcut: true } } : { state: { pinDone: 1 } }; // a changed state redraws without the row
+      }
       case HOME_RETRY:
         return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) } };
       case "refreshHome": // the Reload button: the snapshot is read again now
-        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state) },
+        // from the menu it goes back to the section it was opened from, which has the load timer
+        return { state: { homeLoad: true, homeFailed: false, homeForce: true, homeGen: nextHomeGen(state), ...(state.section === "menu" ? { section: fromOf(state) } : {}) },
           toast: { text: "Actualizando…", textEn: "Updating…", role: "info" } };
       case "close_screen":
         return { close: true };

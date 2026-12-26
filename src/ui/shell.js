@@ -38,7 +38,7 @@ export const isSection = (id) => id === "menu" || SECTIONS.some((s) => s.id === 
  * Kino's search: with `searchHere` (additive in apiVersion 35) `go.search` with an empty `q` opens it narrowed to this plugin with an
  * empty box; an older Kino drops an empty `q`, so it gets Kino's plain search screen.
  */
-const searchGo = (c) => (c.searchHere ? { go: { search: { q: "" } } } : { go: { searchScreen: true } });
+export const searchGo = (c) => (c.searchHere ? { go: { search: { q: "" } } } : { go: { searchScreen: true } });
 const twin = (es, en, k = "labelText") => ({ [k]: es, [k + "En"]: en });
 // Latino has no wordmark picture: the brand is a bold Text in the accent colour (no network, no host).
 const mark = () => ({ type: "Text", key: "wordmark", style: "h5", bold: true, color: "primary", text: "LATINO", textEn: "LATINO" });
@@ -87,9 +87,9 @@ function tvNav(section, SEARCH) {
  * clears the pill, Search and the status bar. `back`: nodes drawn behind the body (the TV's backdrop and scrims, which need the
  * Stack): a TV with `inset: false` draws the Stack frame even without immersive (Kino's own bar stays above it).
  * `leading`: what the degraded phone bar's arrow does: a pushed page passes its own ("back"), else it is what the system Back does
- * (the root's `onBack`), else it leaves the screen.
+ * (the root's `onBack`), else it leaves the screen. `bare`: no floating controls on the phone.
  */
-export function shell(ctx, { section = "home", body, root = {}, inset = true, back = [], leading } = {}) {
+export function shell(ctx, { section = "home", body, root = {}, inset = true, back = [], leading, bare = false } = {}) {
   const c = caps(ctx);
   const SEARCH = searchGo(c);
   const tv = ctx && ctx.device === "tv";
@@ -103,7 +103,8 @@ export function shell(ctx, { section = "home", body, root = {}, inset = true, ba
     const content = inset ? [{ type: "Column", key: "cineBody", positioned: fill, children: [
       { type: "Spacer", key: "cineTop", h: snap(head) },
       { type: "Column", key: "cineContent", flex: 1, padding: { start: sp(insets.left), end: sp(insets.right), bottom: sp(insets.bottom) }, children: nodes }] }] : nodes;
-    const floating = tv
+    // `bare`: the body draws its own Search and menu
+    const floating = bare ? [] : tv
       ? [{ ...tvNav(section, SEARCH), positioned: { top: PILL_TOP + insets.top, left: 48 + insets.left, right: TV_RIGHT + insets.right } }]
       : [pill(top, insets.left + 12), refreshHolder(top, insets.right + SEARCH_RIGHT + PILL_H + 8), searchHolder(top, insets.right + SEARCH_RIGHT, SEARCH)];
     // TV: a ramp over the backdrop behind the nav so its tabs read over a light picture; under the body (the head's title stays clear)

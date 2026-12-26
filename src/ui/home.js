@@ -4,9 +4,17 @@ import { caps } from "./caps.js";
 import { shell, snap, sp } from "./shell.js";
 import { heroSlides, heroView, heroSkeleton } from "./hero.js";
 import { homeRows } from "./rows.js";
+import { readVideoclub, videoclubStale } from "../data/videoclub.js";
+import { videoclubBody } from "./videoclub.js";
 
 export const HOME_TICK = "homeTick"; // the timer event that loads the data (a state flag `homeLoad` keeps it running)
 export const HOME_RETRY = "homeRetry";
+export const PIN_YES = "pinYes";
+export const PIN_NO = "pinNo";
+/** Once, on a phone: invite the person to pin Latino to Android's home screen. */
+const pinned = () => { try { return !!globalThis.kino.storage.get("pin1"); } catch { return true; } };
+/** Whether videoclub.json (the phone's Inicio) is still to be asked for on this screen: once, when the copy is old or missing. */
+export const askVideoclub = (ctx) => { const s = (ctx && ctx.state) || {}; return !(ctx && ctx.device === "tv") && !s.vcTried && !s.homeFailed && videoclubStale(); };
 const LOAD_MS = 1000; // Kino's shortest timer
 
 const gen = (state) => { const n = Math.trunc(Number(state && state.homeGen)); return Number.isFinite(n) && n > 0 ? n : 0; };
@@ -50,5 +58,13 @@ export function homeView(ctx, data, { section = "home", kind } = {}) {
     { type: "Column", key: "homeRows", gap: 24, padding: side, crossAxisAlignment: "stretch", children: rows },
     { type: "Spacer", key: "homeEnd", h: snap(c.insets.bottom + 16) },
   ] };
-  return shell(ctx, { section, body, root: sectionRoot(state, section, !data && !failed), inset: false });
+  const inicio = section === "home" && !(ctx && ctx.device === "tv");
+  const vc = inicio ? readVideoclub() : null;
+  const ask = inicio && askVideoclub(ctx);
+  const root = sectionRoot(state, section, (!data && !failed) || ask);
+  if (!vc) return shell(ctx, { section, body, root, inset: false });
+  // Kino drops a go.addShortcut answered more than 5 s after the tap: the invite waits until no load is due
+  const scene = videoclubBody(ctx, vc, data, { pin: !ask && !state.homeLoad && !pinned(), tail: failed ? rows : [] });
+  // without immersive the body is one node under Kino's bar: the wall and the page go in a Stack of their own
+  return shell(ctx, { section, body: c.immersive ? scene : { type: "Stack", key: "vcScene", flex: 1, children: scene }, root, inset: false, bare: true });
 }

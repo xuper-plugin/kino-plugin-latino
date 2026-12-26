@@ -13,6 +13,7 @@ import { recentOf } from "../std/model.js";
 import { sectionPage } from "../catalog.js";
 import { readSettings } from "../settings.js";
 import { within } from "../util/time.js";
+import { readVideoclub } from "./videoclub.js";
 
 const getKino = () => globalThis.kino;
 const REPO = "xuper-plugin/kino-plugin-latino";
@@ -87,7 +88,8 @@ function freshOf(rows) {
 /** The history's row (the titles played, newest first, that are on the screens), or []. */
 function seenRows(d) {
   const rails = [...d.rows, ...d.m.rows, ...d.s.rows].filter((r) => r.id !== "seen" && r.id !== "top10");
-  const items = recentOf(seenKeys(), [{ rails }]);
+  // a title played from a videoclub shelf is in the history too
+  const items = recentOf(seenKeys(), [{ rails: [...rails, ...((readVideoclub() || {}).shelves || [])] }]);
   return items.length ? [{ id: "seen", title: "Seguir viendo", titleEn: "Continue watching", items }] : [];
 }
 const withSeen = (d) => { const home = d.rows.filter((r) => r.id !== "seen"); const x = { ...d, rows: home, seenAt: seenKey() }; return { ...x, rows: [...seenRows(x), ...home] }; };
