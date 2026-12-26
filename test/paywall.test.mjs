@@ -1,7 +1,8 @@
-// The welcome: a voluntary invitation to support; "Ingresar" lets the person in with no payment and no network.
+// The welcome: a voluntary invitation to support; its red button (the pwEnter event, "Ingresar" below) lets the person in with no payment and no network.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkScreenTree } from "../sdk/screen.mjs";
+import { checkScreenTree, countNodes } from "../sdk/screen.mjs";
+import { nodes, depth } from "./helpers/cine.mjs";
 import { home, search, resolve, screen, screenEvent } from "../src/plugin.js";
 import { RESOLVER_REPO } from "../src/resolve-door.js";
 import { fakeKino } from "./helpers/fakeKino.mjs";
@@ -32,20 +33,46 @@ test("before Ingresar: home and search are empty, but resolve still plays (no ca
   await assert.rejects(() => resolve("not-a-ref"), (e) => e.code !== "permission_denied");
 });
 
-test("the welcome passes the SDK check, phone and TV: voluntary support, Ko-fi, Cafecito, QR on TV, and Ingresar", async () => {
-  setup();
-  for (const device of ["phone", "tv"]) {
-    const tree = await screen({ device, state: {}, installed });
-    const bad = checkScreenTree(tree, "es");
-    assert.ok(bad === undefined || bad === null || bad === true || (Array.isArray(bad) ? bad.length === 0 : !bad.error), JSON.stringify(bad));
-    const s = JSON.stringify(tree);
-    if (device === "tv") { assert.doesNotMatch(s, /"pwKofi"|"pwCafecito"|"pwMark"/); assert.ok(s.indexOf('"pwEnter"') < s.indexOf('"pwQrs"')); }
-    else { assert.match(s, /"pwKofi"/); assert.match(s, /"pwCafecito"/); }
-    assert.match(s, /Apoyar es voluntario/);
-    assert.match(s, /"labelText":"Ingresar"/);
-    assert.doesNotMatch(s, /"enabled":false/);
-    assert.equal(/QrImage/.test(s), device === "tv");
-    if (device === "tv") assert.equal((s.match(/"type":"QrImage"[^}]*"size":"medium"/g) || []).length, 2);
+const INSETS = { top: 24, bottom: 48, left: 0, right: 0 };
+const size = (widthClass, heightClass, orientation = "portrait") => ({ widthClass, heightClass, orientation });
+const SHAPES = {
+  "compact 360x640": { device: "phone", caps: ["immersive"], insets: INSETS, size: size("compact", "medium") },
+  "393x873": { device: "phone", caps: ["immersive"], insets: INSETS, size: size("compact", "medium") },
+  "old Kino": { device: "phone" },
+  landscape: { device: "phone", caps: ["immersive"], insets: INSETS, size: size("medium", "compact", "landscape") },
+  tablet: { device: "phone", caps: ["immersive"], insets: INSETS, size: size("expanded", "expanded", "landscape") },
+  tv: { device: "tv", size: size("expanded", "medium", "landscape") },
+  "tv immersive": { device: "tv", caps: ["immersive"], size: size("expanded", "medium", "landscape") },
+};
+
+test("the welcome is valid for Kino, with nothing dropped, in every device shape and both languages", async () => {
+  for (const lang of ["es", "en"]) for (const [name, shape] of Object.entries(SHAPES)) {
+    const { kino } = setup();
+    kino.lang = lang;
+    const tree = await screen({ ...shape, lang, state: {}, installed });
+    const r = checkScreenTree(tree, lang, undefined, { apiVersion: 35 });
+    assert.deepEqual(r.dropped, [], name);
+    assert.ok(countNodes(r.tree) <= 60 && depth(tree) <= 10, `${name}: ${countNodes(r.tree)} nodes, depth ${depth(tree)}`);
+    if (lang === "es" && /^(393|tv imm)/.test(name)) console.log(`welcome ${name}: ${countNodes(r.tree)} nodes, depth ${depth(tree)}`);
+    const all = nodes(tree);
+    const keys = all.map((n) => n.key).filter(Boolean);
+    assert.equal(new Set(keys).size, keys.length, name);
+    for (const n of all.filter((x) => x.type === "Image")) assert.ok((n.aspect || n.h) && !n.onTap && !n.onPressed, `${name}: ${n.key}`);
+    const tv = shape.device === "tv";
+    const taps = all.filter((n) => n.onTap);
+    assert.deepEqual(taps.map((n) => n.onTap), tv ? ["pwEnter"] : ["pwKofi", "pwCafecito", "pwEnter"], name);
+    for (const n of taps) assert.ok(["Stack", "Row"].includes(n.type) && n.radius && n.key, name);
+    assert.deepEqual(all.filter((n) => n.autofocus).map((n) => n.key), tv ? ["pwEnter"] : [], name);
+    const codes = all.filter((n) => n.type === "QrImage");
+    assert.deepEqual(codes.map((n) => n.value), tv ? ["https://ko-fi.com/xuperplugins", "https://cafecito.app/xuperpluginx"] : [], name);
+    for (const n of codes) assert.ok(n.positioned.width >= 184 && n.positioned.height >= 184, name);
+    const said = all.flatMap((n) => [n.text, n.textEn, n.alt, n.altEn, n.labelText, n.labelTextEn]).filter(Boolean).join(" ");
+    assert.doesNotMatch(said, /cuota|alquil|cobr|\bpag[ao]|suscri|\brent|\bfee\b|\bpay|subscri/i);
+    assert.match(said, /voluntario, desde 1 dólar.*|voluntary, from 1 dollar/);
+    assert.match(said, /Entrada: gratis/);
+    assert.match(said, /Entry: free/);
+    assert.equal(!!tree.immersive, !!shape.caps, name);
+    assert.equal(!!tree.appBar, !tv && !shape.caps, name);
   }
 });
 

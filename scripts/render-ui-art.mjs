@@ -108,6 +108,9 @@ function crop(sheet, y0, w, h, max) {
 // ---- the lettering: one sheet of cells ----
 
 const SIGN = { w: 320, h: 48 }, STICKER = { w: 240, h: 86 }, NEON = { w: 426, h: 105 }, FRAME = { w: 394, h: 80 }, NUMBER = { w: 32, h: 32 };
+const CARD = { w: 404, h: 272 }, COFFEE = { w: 170, h: 52 }; // the welcome's (src/paywall.js)
+const CARDS = [["CARNÉ DE SOCIO", "N.º 0001", "Nombre:", "tú", "Entrada:", "gratis", "Multas:", "ninguna", "Vence:", "nunca", "APROBADO"],
+  ["MEMBERSHIP CARD", "No. 0001", "Name:", "you", "Entry:", "free", "Fines:", "none", "Expires:", "never", "APPROVED"]];
 const TONES = { plain: ["#fff3d6", "#2a120a", "#c9a566"], red: ["#3a0808", "#ff6a5e", "#1c0303"], yellow: ["#ffd23c", "#2a120a", "#b98a12"], blue: ["#1f3a8a", "#cfe0ff", "#101d45"] };
 const SIGNS = {
   alquiladas: ["Las más vistas", "Most watched"], doblajes: ["Doblajes que no se olvidan", "Unforgettable dubs"],
@@ -133,6 +136,8 @@ function cells() {
   for (const text of STICKERS) add(STICKER, 8, `<div style="position:absolute;left:12px;top:16px;transform:rotate(-9deg);background:#ffd23c;color:#2a120a;font-weight:900;font-size:16px;padding:8px 14px;border-radius:6px;white-space:nowrap">${text}</div>`);
   for (let n = 1; n <= 10; n++) add(NUMBER, 12, `<div style="background:#ffd23c;color:#2a120a;font-weight:900;font-size:15px;width:32px;height:32px;border-radius:32px;text-align:center;line-height:32px">${n}</div>`);
   add(FRAME, 64, `<div style="position:absolute;left:0;top:5px;width:394px;height:70px;background:#241210;border:2px dashed #ffd9a066;border-radius:16px;padding-left:16px;display:flex;align-items:center;font-size:30px">🎲</div>`);
+  for (const [title, no, k1, v1, k2, v2, k3, v3, k4, v4, stamp] of CARDS) add(CARD, 32, `<div style="position:absolute;left:32px;top:16px;width:340px;height:212px;border-radius:14px;background:#fff3d6;color:#2a120a;box-shadow:0 8px 0 #0006,0 14px 0 #0003;transform:rotate(-3deg);padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #BA2D2A;padding-bottom:8px"><b style="font-size:18px">${title}</b><span style="font-weight:800;color:#BA2D2A">${no}</span></div><div style="display:flex;gap:14px;margin-top:14px"><svg width="78" height="94" style="background:#d9c08d;border-radius:6px"><circle cx="39" cy="47" r="27" fill="#ffc22e"/><circle cx="30" cy="40" r="4" fill="#4a2a12"/><circle cx="48" cy="40" r="4" fill="#4a2a12"/><path d="M27 55q12 11 24 0" fill="none" stroke="#4a2a12" stroke-width="4" stroke-linecap="round"/></svg><div style="font-size:14px;line-height:1.65"><b>${k1}</b> ${v1}<br><b>${k2}</b> ${v2}<br><b>${k3}</b> ${v3}<br><b>${k4}</b> ${v4}</div></div><div style="position:absolute;right:12px;bottom:12px;border:4px solid #BA2D2A;color:#BA2D2A;font-weight:900;font-size:19px;padding:2px 10px;border-radius:8px;transform:rotate(-12deg);opacity:.85">${stamp}</div></div>`);
+  for (const text of ["Ko-fi", "Cafecito"]) add(COFFEE, 16, `<div style="width:170px;height:52px;border-radius:26px;background:#ffd23c;color:#2a120a;font-weight:700;font-size:16px;text-align:center;line-height:52px">☕ ${text}</div>`);
   return { list: out, height: y };
 }
 
@@ -221,11 +226,12 @@ export function art() {
   const stickers = Object.fromEntries(STICKERS.map((s) => [s, take(1)[0]]));
   const numbers = take(10);
   const [frame] = take(1);
+  const card = take(2), coffee = take(2);
   const line = (name, v) => `export const ${name} = ${JSON.stringify(v)};`;
   return [MARK, line("VC_CLEAR", png(1, 1, [[0, 0, 0, 0]], () => 0)), line("VC_WALL", wall()), line("VC_GLOW", glow()),
     line("VC_WOOD16", wood(16, 32, [0xb9, 0x76, 0x3a], 10, 18, 170)), line("VC_WOOD20", wood(20, 64, [0xc9, 0x84, 0x43], 14, 24, 187)),
     line("VC_SPINE", spine()), line("VC_BOX_GLOW", boxGlow()), line("VC_NEON", neon), line("VC_SIGNS", signs), line("VC_STICKERS", stickers),
-    line("VC_NUMBERS", numbers), line("VC_FRAME", frame), ""].join("\n");
+    line("VC_NUMBERS", numbers), line("VC_FRAME", frame), line("VC_CARD", card), line("VC_COFFEE", coffee), ""].join("\n");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
