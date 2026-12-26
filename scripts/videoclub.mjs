@@ -351,17 +351,21 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
     return out;
   };
 
-  // Hero: this year's and last year's only; the most popular of the last 7 days' arrivals, then the rows' order; series and films mixed.
-  await learn(arrivals);
+  // What people watch: TMDB's trending ones found here, in its order.
+  const watched = trending.map((e) => named(found[keyOf(e)])).filter(Boolean).slice(0, TRENDING);
+  const wanted = watched.filter(isNew);
+  // Hero: this year's and last year's only; the most popular of the last 7 days' arrivals (4 at most lead), what people watch,
+  // then the rows' order; series and films mixed.
+  await learn([...arrivals, ...wanted]);
   const fresh = arrivals.filter(isNew);
   const recent = fresh.filter((c) => arrivedOn(c) && daysBetween(arrivedOn(c), today) < 7)
     .sort((a, b) => (popularity(b) - popularity(a)) || days[b.id].localeCompare(days[a.id]));
-  const ranked = unique([...recent, ...[...fresh].sort((a, b) => popularity(b) - popularity(a))]);
+  const ranked = unique([...recent.slice(0, 4), ...wanted, ...recent.slice(4), ...[...fresh].sort((a, b) => popularity(b) - popularity(a))]);
   const of = (kind, n) => ranked.filter((c) => c.kind === kind).slice(0, n);
   const must = new Set([...of("series", 1), ...of("movie", 2)]);
   let room = MAX_HERO - must.size;
   const stars = ranked.filter((c) => must.has(c) || room-- > 0);
-  const hero = stars.map((c) => ({ card: picture(c, "w780", "w1280"), ...stickerOf(arrivedOn(c), today) }));
+  const hero = stars.map((c) => ({ card: picture(c, "w780", "w1280"), ...(!arrivedOn(c) && wanted.includes(c) ? { sticker: "LA MÁS PEDIDA", stickerEn: "MOST WANTED" } : stickerOf(arrivedOn(c), today)) }));
 
   const japanese = [];
   if (tmdb) {
@@ -398,8 +402,7 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
     await shelf(id, title, titleEn, [...ordered(row.filter(isNew)).slice(0, RECENT_IN_GENRE), ...ordered(hand),
       ...ordered(row.filter((c) => Number(c.year) >= OLDEST_UNCURATED))], { order: null, hand: new Set(hand), ...extra });
   };
-  // What people watch: TMDB's trending ones found here, in its order; then the Top 10s' (Inicio's first), the newer ones first.
-  const watched = trending.map((e) => named(found[keyOf(e)])).filter(Boolean).slice(0, TRENDING);
+  // What people watch, then the Top 10s' (Inicio's first), the newer ones first.
   const top = rowItems("top10").map(inLatino).filter(Boolean);
   const newer = (c) => Number(c.year) >= TOP_SINCE;
   await shelf("alquiladas", "Las más alquiladas", "Most rented",

@@ -196,3 +196,12 @@ test("with TMDB: es-MX posters, w780 and w1280 in the hero; the key never reache
   await makeTmdb({ key: "SECRET", log: (m) => lines.push(m), fetchFn: async (url) => { throw new Error("boom " + url); } }).details(1, "movie");
   assert.ok(lines.length === 1 && !lines[0].includes("SECRET"));
 });
+
+test("the hero also takes this year's most watched, under their own sticker", async () => {
+  const e = { title: "La Odisea", year: 2026, tmdb: 77, kind: "movie" };
+  const d = await build({ tmdb: { find: async () => null, trending: async () => [e], details: async () => ({ popularity: 1 }) },
+    search: async (q) => (q === "La Odisea" ? [item(1700, "movie", { title: "La Odisea", year: "2026", ids: { tmdb: 77 } })] : []) });
+  const h = d.hero.find((x) => x.card.id === "lm-1700");
+  assert.equal(h && h.sticker, "LA MÁS PEDIDA");
+  assert.equal(h.stickerEn, "MOST WANTED");
+});
