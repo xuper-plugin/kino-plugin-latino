@@ -22,6 +22,9 @@ jobs:
       - run: node scripts/home-snapshot.mjs
         env:
           KINO_TMDB_KEY: ${{ secrets.KINO_TMDB_KEY }}
+      - run: node scripts/videoclub.mjs
+        env:
+          KINO_TMDB_KEY: ${{ secrets.KINO_TMDB_KEY }}
       - name: Commit the snapshot
         run: |
           git add home
