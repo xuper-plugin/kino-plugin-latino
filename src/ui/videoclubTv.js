@@ -81,16 +81,16 @@ function entry(c, data, hero, en, anime) {
     img("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at(50, 84, 330, 66) }),
     // anchored by its foot: a title of two lines grows upwards
     { type: "Column", key: "tvVcWords", gap: 4, positioned: { left: pct(SIDE, W), width: pct(312, W), bottom: pct(H - 206, H) }, children: [
-      { type: "Text", key: "tvVcTitle", style: "h1", bold: true, maxLines: 2, focusSlot: "title", ...twin(first.card.title, first.card.title) },
+      { type: "Text", key: "tvVcTitle", style: "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin(first.card.title, first.card.title) },
       { type: "Text", key: "tvVcSub", style: "h5", color: "muted", maxLines: 1, focusSlot: "subtitle", ...twin(lead.focusData.subtitle, lead.focusData.subtitleEn) },
     ] },
-    { type: "Row", key: "tvVcWatch", radius: "full", background: "primary", justify: "center", crossAxisAlignment: "center", positioned: at(SIDE, 212, 154, 40),
+    { type: "Row", key: "tvVcWatch", radius: "full", background: "primary", justify: "center", crossAxisAlignment: "center", positioned: at(SIDE, 212, 200, 40),
       autofocus: true, onTap: open("tvVcWatch", watchAction(first.card).go), focusData: lead.focusData, children: [label("tvVcWatchT", "\u25b6\ufe0e Ver en latino", "\u25b6\ufe0e Watch in Spanish")] },
     { type: "Stack", key: "tvVcDice", radius: "large", positioned: at(SIDE, 274, 290, 66), onTap: { ui: [{ focus: "tvVcDice" }], event: "dice" }, focusData: lead.focusData, children: [
       img("tvVcDiceFrame", TV_FRAME, "", "290:66"),
       { type: "Column", key: "tvVcDiceText", positioned: { left: pct(62, 290), right: 8, top: pct(12, 66) }, children: [
         label("tvVcDiceT", "¿No sabes qué ver?", "Not sure what to watch?"),
-        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin("Que el del videoclub te escoja una", "Let the video store guy pick one") },
+        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin("Te escogemos una al azar", "We pick one at random") },
       ] },
     ] },
     img("tvVcWood", VC_WOOD16, "", null, { h: 32, positioned: at(372, 340, W - 372, 32) }),

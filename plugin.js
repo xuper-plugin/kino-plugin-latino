@@ -4901,7 +4901,7 @@ function entry(c, data, hero2, en, anime) {
     img3("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at2(50, 84, 330, 66) }),
     // anchored by its foot: a title of two lines grows upwards
     { type: "Column", key: "tvVcWords", gap: 4, positioned: { left: pct2(SIDE, W2), width: pct2(312, W2), bottom: pct2(H - 206, H) }, children: [
-      { type: "Text", key: "tvVcTitle", style: "h1", bold: true, maxLines: 2, focusSlot: "title", ...twin7(first.card.title, first.card.title) },
+      { type: "Text", key: "tvVcTitle", style: "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin7(first.card.title, first.card.title) },
       { type: "Text", key: "tvVcSub", style: "h5", color: "muted", maxLines: 1, focusSlot: "subtitle", ...twin7(lead.focusData.subtitle, lead.focusData.subtitleEn) }
     ] },
     {
@@ -4911,7 +4911,7 @@ function entry(c, data, hero2, en, anime) {
       background: "primary",
       justify: "center",
       crossAxisAlignment: "center",
-      positioned: at2(SIDE, 212, 154, 40),
+      positioned: at2(SIDE, 212, 200, 40),
       autofocus: true,
       onTap: open("tvVcWatch", watchAction(first.card).go),
       focusData: lead.focusData,
@@ -4921,7 +4921,7 @@ function entry(c, data, hero2, en, anime) {
       img3("tvVcDiceFrame", TV_FRAME, "", "290:66"),
       { type: "Column", key: "tvVcDiceText", positioned: { left: pct2(62, 290), right: 8, top: pct2(12, 66) }, children: [
         label2("tvVcDiceT", "\xBFNo sabes qu\xE9 ver?", "Not sure what to watch?"),
-        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin7("Que el del videoclub te escoja una", "Let the video store guy pick one") }
+        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin7("Te escogemos una al azar", "We pick one at random") }
       ] }
     ] },
     img3("tvVcWood", VC_WOOD16, "", null, { h: 32, positioned: at2(372, 340, W2 - 372, 32) }),
