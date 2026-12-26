@@ -12,8 +12,10 @@ const DAY = 24 * 3600 * 1000;
 const FOUND_MS = 7 * DAY;
 const KEEP_DAYS = 30;
 const KEEP_MS = 12 * 3600 * 1000; // an unchanged file under this age is not rewritten (no empty commit)
-const FIRST_SEARCHES = 160, MAX_SEARCHES = 40, MAX_CHECKS = 60; // the first run has nothing remembered yet
+const FIRST_SEARCHES = 240, MAX_SEARCHES = 60, MAX_CHECKS = 60; // the first run has nothing remembered yet
 const AT_ONCE = 3;
+const TRENDING = 10, RECENT_IN_GENRE = 8, OLDEST_UNCURATED = 1985, TOP_SINCE = 2015, ENOUGH = 12;
+const NOT_FICTION = [10763, 10767, 10764, 10766]; // TMDB's news, talk, reality and soap
 const MIN_SHELF = 6, MAX_SHELF = 24, MIN_SHELVES = 5, MIN_HERO = 4, MAX_HERO = 6;
 const LANG = { Latino: "L", Castellano: "E", Subtitulado: "S" };
 const WEEKDAYS = [["DOMINGO", "SUNDAY"], ["LUNES", "MONDAY"], ["MARTES", "TUESDAY"], ["MIÉRCOLES", "WEDNESDAY"],
@@ -81,6 +83,50 @@ export const CURATED = {
       ["#Vivo", 2020, "#Alive"], ["Milagro en la celda 7", 2013, "Miracle in Cell No. 7"], ["La doncella", 2016, "The Handmaiden"],
       ["El huésped", 2006, "The Host"], ["Memorias de un asesino", 2003, "Memories of Murder"], ["Exhuma", 2024],
       ["La llamada", 2020, "The Call"], ["Barredoras espaciales", 2021, "Space Sweepers"], ["El extraño", 2016, "The Wailing"]])),
+  terror: mix(
+    movies([["It (Eso)", 2017, "It", "Eso", "It"], ["El conjuro", 2013, "The Conjuring"], ["Annabelle", 2014], ["La monja", 2018, "The Nun"],
+      ["It: Capítulo dos", 2019, "It Chapter Two", "It Capítulo 2"], ["El exorcista", 1973, "The Exorcist"], ["Scream", 1996], ["Halloween", 2018],
+      ["El juego del miedo", 2004, "Saw"], ["Destino final", 2000, "Final Destination"], ["El aro", 2002, "The Ring"], ["El resplandor", 1980, "The Shining"],
+      ["El conjuro 2", 2016, "The Conjuring 2"], ["El conjuro 3: El diablo me obligó a hacerlo", 2021, "The Conjuring: The Devil Made Me Do It"],
+      ["Pesadilla en lo profundo de la noche", 1984, "A Nightmare on Elm Street", "Pesadilla en la calle Elm"], ["Sonríe", 2022, "Smile"], ["M3GAN", 2022],
+      ["Un lugar en silencio", 2018, "A Quiet Place"], ["La noche del demonio", 2010, "Insidious"], ["Siniestro", 2012, "Sinister"],
+      ["El legado del diablo", 2018, "Hereditary"], ["Actividad paranormal", 2007, "Paranormal Activity"], ["La bruja", 2015, "The Witch"], ["Terrifier", 2016],
+      ["Terrifier 3", 2024], ["Chucky: El muñeco diabólico", 1988, "Child's Play", "Chucky"], ["Háblame", 2022, "Talk to Me"], ["El telefono negro", 2021, "The Black Phone"]]),
+    series([["It: Bienvenidos a Derry", 2025, "It: Welcome to Derry"], ["Chucky", 2021], ["Stranger Things", 2016], ["American Horror Story", 2011]])),
+  ninos: mix(
+    movies([["Moana", 2016], ["Frozen", 2013, "Frozen", "Frozen: Una aventura congelada"], ["Coco", 2017], ["Encanto", 2021], ["Zootopia", 2016],
+      ["Minions", 2015], ["Mi villano favorito", 2010, "Despicable Me"], ["Intensa-Mente", 2015, "Inside Out", "Intensamente"], ["Cars", 2006],
+      ["Up: Una aventura de altura", 2009, "Up"], ["Cómo entrenar a tu dragón", 2010, "How to Train Your Dragon"],
+      ["Super Mario Bros.: La película", 2023, "The Super Mario Bros. Movie"], ["Sonic, la película", 2020, "Sonic the Hedgehog"],
+      ["El Gato con Botas: El último deseo", 2022, "Puss in Boots: The Last Wish"], ["Trolls", 2016], ["Hotel Transylvania", 2012], ["Intensa-Mente 2", 2024, "Inside Out 2"],
+      ["Moana 2", 2024], ["Frozen 2", 2019, "Frozen II"], ["Ratatouille", 2007], ["Madagascar", 2005]]),
+    series([["Bluey", 2018], ["Paw Patrol", 2013, "PAW Patrol"], ["Peppa Pig", 2004], ["Pocoyó", 2005, "Pocoyo"], ["Hora de aventura", 2010, "Adventure Time"],
+      ["Un show más", 2010, "Regular Show"], ["Gravity Falls", 2012], ["Phineas y Ferb", 2007, "Phineas and Ferb"], ["Las chicas superpoderosas", 1998, "The Powerpuff Girls"]])),
+  palomitas: movies([["Avengers: Endgame", 2019], ["Avengers: Infinity War", 2018], ["Spider-Man: Sin camino a casa", 2021, "Spider-Man: No Way Home"],
+    ["Deadpool", 2016], ["Batman: El caballero de la noche", 2008, "The Dark Knight", "El caballero de la noche"], ["Rápidos y furiosos", 2001, "The Fast and the Furious"],
+    ["Rápidos y furiosos 7", 2015, "Furious 7"], ["John Wick", 2014, "John Wick", "Sin control"], ["Misión imposible: Sentencia mortal", 2023, "Mission: Impossible - Dead Reckoning Part One"],
+    ["Top Gun: Maverick", 2022], ["Mad Max: Furia en el camino", 2015, "Mad Max: Fury Road"],
+    ["Piratas del Caribe: La maldición del Perla Negra", 2003, "Pirates of the Caribbean: The Curse of the Black Pearl"],
+    ["Indiana Jones y los cazadores del arca perdida", 1981, "Raiders of the Lost Ark"], ["Transformers", 2007], ["Iron Man", 2008], ["Gladiador", 2000, "Gladiator"],
+    ["300", 2006], ["Duna", 2021, "Dune"], ["Avatar", 2009], ["Jurassic World", 2015, "Jurassic World", "Mundo Jurásico"], ["Godzilla y Kong: El nuevo imperio", 2024, "Godzilla x Kong: The New Empire"],
+    ["Deadpool & Wolverine", 2024, "Deadpool & Wolverine", "Deadpool y Wolverine"], ["Rápidos y furiosos 5", 2011, "Fast Five"], ["John Wick 4", 2023, "John Wick: Chapter 4"],
+    ["Avengers", 2012, "The Avengers", "Los Vengadores"], ["Black Panther", 2018, "Black Panther", "Pantera Negra"], ["Duna: Parte dos", 2024, "Dune: Part Two"],
+    ["Avatar: El camino del agua", 2022, "Avatar: The Way of Water"], ["Matrix", 1999, "The Matrix"], ["Gladiador II", 2024, "Gladiator II"]]),
+  risa: movies([["¿Qué pasó ayer?", 2009, "The Hangover"], ["Supercool", 2007, "Superbad"], ["Son como niños", 2010, "Grown Ups"], ["Click: Perdiendo el control", 2006, "Click"],
+    ["Una esposa de mentira", 2011, "Just Go with It"], ["Ted", 2012], ["Scary Movie", 2000], ["¿Y dónde están las rubias?", 2004, "White Chicks"], ["Norbit", 2007],
+    ["El dictador", 2012, "The Dictator"], ["Mentiroso, mentiroso", 1997, "Liar Liar"], ["Todopoderoso", 2003, "Bruce Almighty"], ["Una noche en el museo", 2006, "Night at the Museum"],
+    ["Las vacaciones de Mr. Bean", 2007, "Mr. Bean's Holiday"], ["Austin Powers: El espía seductor", 1999, "Austin Powers: The Spy Who Shagged Me"], ["Tonto y retonto", 1994, "Dumb and Dumber"],
+    ["Loco por Mary", 1998, "There's Something About Mary"], ["Damas en guerra", 2011, "Bridesmaids"], ["Virgen a los 40", 2005, "The 40-Year-Old Virgin"],
+    ["Hazme reír", 2009, "Funny People"], ["Pequeños gigantes", 1960], ["Ahí está el detalle", 1940], ["La máscara", 1994, "The Mask"], ["¿Qué pasó ayer? Parte II", 2011, "The Hangover Part II"],
+    ["Son como niños 2", 2013, "Grown Ups 2"], ["Como si fuera la primera vez", 2004, "50 First Dates"], ["El aguador", 1998, "The Waterboy"], ["Zoolander", 2001],
+    ["Escuela de rock", 2003, "School of Rock"], ["No se aceptan devoluciones", 2013]]),
+  maraton: series([["Breaking Bad", 2008], ["Game of Thrones", 2011, "Game of Thrones", "Juego de tronos"], ["Prison Break", 2005], ["The Walking Dead", 2010],
+    ["La casa de papel", 2017, "Money Heist"], ["Stranger Things", 2016], ["Lost", 2004], ["Dexter", 2006], ["Supernatural", 2005, "Supernatural", "Sobrenatural"],
+    ["La ley y el orden: Unidad de víctimas especiales", 1999, "Law & Order: Special Victims Unit"], ["Grey's Anatomy", 2005, "Grey's Anatomy", "Anatomía de Grey"],
+    ["Pablo Escobar: El patrón del mal", 2012, "Pablo Escobar, el patrón del mal", "El patrón del mal"], ["Pasión de gavilanes", 2003], ["Yo soy Betty, la fea", 1999, "Betty la fea"],
+    ["Rosario Tijeras", 2016], ["El señor de los cielos", 2013], ["Vikingos", 2013, "Vikings"], ["Peaky Blinders", 2013], ["The Last of Us", 2023], ["Merlina", 2022, "Wednesday"],
+    ["Los Soprano", 1999, "The Sopranos"], ["Narcos", 2015], ["Better Call Saul", 2015], ["Sons of Anarchy", 2008], ["La casa del dragón", 2022, "House of the Dragon"],
+    ["The Boys", 2019], ["Outlander", 2014], ["Élite", 2018], ["Lucifer", 2016], ["Mentes criminales", 2005, "Criminal Minds"]]),
 };
 
 // ---------- cards ----------
@@ -150,7 +196,8 @@ export function stickerOf(day, today) {
  * The file's content, or null when there is too little to replace the previous one.
  * `snapshots`: `{ inicio, peliculas, series }` as in home/; `previous`: the last videoclub.json or null. The site calls (they
  * throw when the site fails): `search(q)` LaMovie's items, `genrePage(ref)` its genre page, `hsFind(slug, kind)` HackStore's
- * item or null, `hsLatino(item)` whether its player offers Latin Spanish (null: it has no links yet). `tmdb`: `{ find(entry), details(id, kind) }` or null.
+ * item or null, `hsLatino(item)` whether its player offers Latin Spanish (null: it has no links yet). `tmdb`:
+ * `{ find(entry), details(id, kind), trending() }` or null.
  */
 export async function buildVideoclub({ now, snapshots, previous = null, search, genrePage, hsFind, hsLatino, tmdb = null, log = () => {} }) {
   const today = dayOf(now);
@@ -210,36 +257,32 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
   };
   const toCard = (it) => named(cardOf(it));
 
-  // Curated lists: what was found less than 7 days ago, else the snapshots, else LaMovie's search and HackStore's slug.
+  // Curated lists and TMDB's trending titles: what was found less than 7 days ago, else the snapshots, else LaMovie's search and HackStore's slug.
   const found = {}, foundAt = {};
   const keyOf = (e) => `${e.title}|${e.kind}|${e.year}`;
   const remember = (key, card, at = now) => { found[key] = card; foundAt[key] = at; };
-  const todo = [];
-  const longest = Math.max(...Object.values(CURATED).map((l) => l.length));
-  for (let i = 0; i < longest; i++) { // the lists take turns: each run's searches reach all of them
-    for (const entries of Object.values(CURATED)) {
-      const e = entries[i];
-      if (!e) continue;
-      const key = keyOf(e);
-      if (key in found || todo.some((t) => keyOf(t) === key)) continue;
-      const fresh = previous && previous.found && key in previous.found && now - previous.foundAt?.[key] < FOUND_MS;
-      const here = !(fresh && previous.found[key]) && pool.find((it) => isSame(e, it));
-      if (here) remember(key, cardOf(here));
-      else if (fresh) remember(key, previous.found[key], previous.foundAt[key]);
-      else todo.push(e);
-    }
-  }
+  /** Whether [e] is settled without asking the site. */
+  const recall = (e) => {
+    const key = keyOf(e);
+    if (key in found) return true;
+    const fresh = previous && previous.found && key in previous.found && now - previous.foundAt?.[key] < FOUND_MS;
+    const here = !(fresh && previous.found[key]) && pool.find((it) => isSame(e, it));
+    if (here) remember(key, cardOf(here));
+    else if (fresh) remember(key, previous.found[key], previous.foundAt[key]);
+    return Boolean(here || fresh);
+  };
   const budget = previous && Object.keys(previous.found || {}).length ? MAX_SEARCHES : FIRST_SEARCHES;
   let searched = 0, left = 0;
-  await inThrees(todo, async (e) => {
-    if (searched >= budget) { left++; return; }
+  const lookup = async (e, limit) => {
+    const spent = () => searched >= limit && ++left > 0;
+    if (spent()) return;
     const known = tmdb && !e.tmdb ? await tmdb.find(e) : null;
     const wanted = known ? { ...e, tmdb: known.tmdb, original: e.original || known.original } : e;
     const names = [...new Map(namesOf(wanted).map((n) => [slugify(n), n])).entries()].filter(([slug]) => slug);
     let whole = true; // false: something could not be asked, so "not found" is not remembered
     const done = (card) => remember(keyOf(e), card && wanted.tmdb && !card.ids ? { ...card, ids: { tmdb: wanted.tmdb } } : card);
     for (const [slug, name] of names) {
-      if (searched >= budget) { left++; return; }
+      if (spent()) return;
       searched++;
       const items = await ask("lamovie", search, name);
       if (items === FAILED) whole = false;
@@ -247,7 +290,7 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
         const hit = items.find((it) => isSame(wanted, it) && cardOf(it));
         if (hit) return done(cardOf(hit));
       }
-      if (searched >= budget) { left++; return; }
+      if (spent()) return;
       searched++;
       const hs = await ask("hackstore", hsFind, `${slug}-${e.year}`, e.kind);
       if (hs === FAILED) whole = false;
@@ -259,7 +302,22 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
       }
     }
     if (whole) done(null);
-  });
+  };
+
+  // Trending first (what people watch now), with at most half the run's searches, until ten are found.
+  const trending = tmdb ? await tmdb.trending() : [];
+  const trendingHits = () => trending.filter((e) => found[keyOf(e)]).length;
+  await inThrees(trending.filter((e) => !recall(e)), async (e) => { if (trendingHits() < TRENDING) await lookup(e, budget / 2); });
+
+  const todo = [];
+  const longest = Math.max(...Object.values(CURATED).map((l) => l.length));
+  for (let i = 0; i < longest; i++) { // the lists take turns: each run's searches reach all of them
+    for (const entries of Object.values(CURATED)) {
+      const e = entries[i];
+      if (e && !recall(e) && !todo.some((t) => keyOf(t) === keyOf(e))) todo.push(e);
+    }
+  }
+  await inThrees(todo, (e) => lookup(e, budget));
   const curated = (id) => CURATED[id].map((e) => named(found[keyOf(e)])).filter(Boolean);
 
   // A genre: the snapshot rows that hold it, else the site's own page of it.
@@ -283,9 +341,11 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
   for (const c of arrivals) days[c.id] = (previous && previous.days && previous.days[c.id]) || today;
   const arrivedOn = (c) => (days[c.id] !== since ? days[c.id] : null);
 
+  const plain = (t) => String(t).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase();
   const picture = (c, size, back) => {
     const d = info(c);
     const out = { ...c };
+    if (d && d.title && plain(d.title) === plain(c.title)) out.title = d.title; // the site's, but for its accents and capitals
     if (d && d.poster) out.poster = "https://image.tmdb.org/t/p/" + size + d.poster;
     if (back && d && d.backdrop) out.backdrop = "https://image.tmdb.org/t/p/" + back + d.backdrop;
     return out;
@@ -312,29 +372,51 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
 
   const rated = new Set(pool.filter((it) => it.rating > 0).map((it) => String(it.id)));
   const ratedFirst = (cards) => [...cards].sort((a, b) => rated.has(b.id) - rated.has(a.id));
+  const byPopularity = (a, b) => popularity(b) - popularity(a);
   const taken = new Set(stars.flatMap(keysOf));
   const shelves = [];
-  const shelf = async (id, title, titleEn, cards, extra = {}, order = (a, b) => popularity(b) - popularity(a)) => {
+  /** [hand]: the cards that come from a curated list; one already in sight earlier (a shelf's first 6) counts once. */
+  const shelf = async (id, title, titleEn, cards, { order = byPopularity, hand = new Set(), ...extra } = {}) => {
     await learn(cards);
     const before = new Set((shelves.at(-1)?.items || []).flatMap(keysOf));
-    const items = unique(order ? [...cards].sort(order) : cards, before).slice(0, MAX_SHELF);
+    const all = unique(order ? [...cards].sort(order) : cards, before);
+    const seen = new Set(shelves.flatMap((s) => s.items.slice(0, 6).flatMap(keysOf)));
+    const again = new Set(all.filter((c) => hand.has(c) && keysOf(c).some((k) => seen.has(k))));
+    const others = all.filter((c) => !again.has(c));
+    const items = (others.length >= ENOUGH ? others : [...others, ...again]).slice(0, MAX_SHELF);
     if (items.length >= MIN_SHELF) shelves.push({ id, title, titleEn, ...extra, items });
   };
-  const top10 = unique(rowItems("top10").map(inLatino).filter(Boolean)).slice(0, 10); // Inicio's ten in their order, then the others'
-  await shelf("alquiladas", "Las más alquiladas", "Most rented", top10, { numbered: true }, null);
-  await shelf("doblajes", "Doblajes que no se olvidan", "Unforgettable dubs", curated("doblajes"));
+  const list = (id, title, titleEn, more = [], extra = {}) => {
+    const cards = curated(id);
+    return shelf(id, title, titleEn, [...cards, ...more], { hand: new Set(cards), ...extra });
+  };
+  /** A genre's shelf: a few of its newest, then the curated ones by popularity, then the rest of it that is not too old. */
+  const themed = async (id, title, titleEn, row, extra = {}) => {
+    const hand = curated(id);
+    await learn([...row, ...hand]);
+    const ordered = (cards) => [...cards].sort(byPopularity);
+    await shelf(id, title, titleEn, [...ordered(row.filter(isNew)).slice(0, RECENT_IN_GENRE), ...ordered(hand),
+      ...ordered(row.filter((c) => Number(c.year) >= OLDEST_UNCURATED))], { order: null, hand: new Set(hand), ...extra });
+  };
+  // What people watch: TMDB's trending ones found here, in its order; then the Top 10s' (Inicio's first), the newer ones first.
+  const watched = trending.map((e) => named(found[keyOf(e)])).filter(Boolean).slice(0, TRENDING);
+  const top = rowItems("top10").map(inLatino).filter(Boolean);
+  const newer = (c) => Number(c.year) >= TOP_SINCE;
+  await shelf("alquiladas", "Las más alquiladas", "Most rented",
+    unique([...watched, ...top.filter(newer), ...top.filter((c) => !newer(c))]).slice(0, TRENDING), { order: null, numbered: true });
+  await list("doblajes", "Doblajes que no se olvidan", "Unforgettable dubs");
   await shelf("llegadas", "Recién llegadas en latino", "Just arrived in Latin Spanish", arrivals.filter((c) => !keysOf(c).some((k) => taken.has(k))),
-    {}, (a, b) => (isNew(b) - isNew(a)) || (popularity(b) - popularity(a)));
-  await shelf("terror", "Pasillo de terror", "Horror aisle", await genre("g-terror-movie", "genre:terror:movie"), { tone: "red" });
-  await shelf("ninos", "Pasillo de los niños", "Kids aisle", ratedFirst(turns(await genre("g-animacion-movie", "genre:animacion:movie"),
+    { order: (a, b) => (isNew(b) - isNew(a)) || byPopularity(a, b) });
+  await themed("terror", "Pasillo de terror", "Horror aisle", await genre("g-terror-movie", "genre:terror:movie"), { tone: "red" });
+  await themed("ninos", "Pasillo de los niños", "Kids aisle", ratedFirst(turns(await genre("g-animacion-movie", "genre:animacion:movie"),
     await genre("g-familia-movie", "genre:familia:movie"), await genre("g-kids-tv", "genre:kids:tv"))), { tone: "yellow" });
-  await shelf("anime", "Pasillo de anime", "Anime aisle", [...curated("anime"), ...japanese], { tone: "blue" });
-  await shelf("noventas", "Clásicos de los 90", "90s classics", curated("noventas"));
-  await shelf("palomitas", "Para verla con palomitas", "With popcorn",
+  await list("anime", "Pasillo de anime", "Anime aisle", japanese, { tone: "blue" });
+  await list("noventas", "Clásicos de los 90", "90s classics");
+  await themed("palomitas", "Para verla con palomitas", "With popcorn",
     ratedFirst(turns(await genre("g-accion-movie", "genre:accion:movie"), await genre("g-aventura-movie", "genre:aventura:movie"))));
-  await shelf("corea", "Pasillo de Corea", "Korean aisle", curated("corea"));
-  await shelf("risa", "Pasillo de la risa", "Comedy aisle", ratedFirst(await genre("g-comedia-movie", "genre:comedia:movie")), { tone: "yellow" });
-  await shelf("maraton", "Para maratonear", "Binge-worthy", turns(await genre("g-drama-tv", "genre:drama:tv"), await genre("g-crimen-tv", "genre:crimen:tv")));
+  await list("corea", "Pasillo de Corea", "Korean aisle");
+  await themed("risa", "Pasillo de la risa", "Comedy aisle", ratedFirst(await genre("g-comedia-movie", "genre:comedia:movie")), { tone: "yellow" });
+  await themed("maraton", "Para maratonear", "Binge-worthy", turns(await genre("g-drama-tv", "genre:drama:tv"), await genre("g-crimen-tv", "genre:crimen:tv")));
 
   log(`${searched} searches (${left} titles left for later runs), ${checks} HackStore language checks, ${passed} Latino`);
   if (hero.length < MIN_HERO || shelves.length < MIN_SHELVES) {
@@ -360,6 +442,18 @@ export function makeTmdb({ key, fetchFn = fetch, log = () => {} }) {
       const j = await get("search/" + type(e.kind), { query: e.original || e.title, include_adult: "false" });
       const hit = (j?.results || []).find((r) => isSame(e, { kind: e.kind, title: r.title || r.name, originalTitle: r.original_title || r.original_name, year: String(r.release_date || r.first_air_date || "").slice(0, 4) }));
       return hit ? { tmdb: hit.id, original: hit.original_title || hit.original_name } : null;
+    },
+    async trending() {
+      const out = [];
+      for (let page = 1; page <= 3; page++) {
+        for (const r of (await get("trending/all/week", { page }))?.results || []) {
+          const kind = r.media_type === "tv" ? "series" : r.media_type === "movie" ? "movie" : null;
+          const year = Number(String(r.release_date || r.first_air_date || "").slice(0, 4));
+          if (!kind || !year || (r.genre_ids || []).some((g) => NOT_FICTION.includes(g))) continue;
+          out.push({ title: r.title || r.name, original: r.original_title || r.original_name, year, kind, tmdb: r.id });
+        }
+      }
+      return out;
     },
     async details(id, kind) {
       const j = await get(`${type(kind)}/${id}`);

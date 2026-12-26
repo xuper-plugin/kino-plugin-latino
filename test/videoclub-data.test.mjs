@@ -103,7 +103,7 @@ test("a title with no Latin letters takes TMDB's es-MX one, or is left out", asy
   s.peliculas.rows[0].items.unshift(item(450, "movie", { title: "功夫", ids: { tmdb: 450 } }));
   const terror = async (opts) => (await build({ snapshots: s, ...opts })).shelves.find((x) => x.id === "terror").items;
   assert.ok(!(await terror()).some((c) => c.id === "lm-450"));
-  const tmdb = { find: async () => null, details: async () => ({ title: "Kung Fu", popularity: 9 }) };
+  const tmdb = { find: async () => null, trending: async () => [], details: async () => ({ title: "Kung Fu", popularity: 9 }) };
   assert.equal((await terror({ tmdb }))[0].title, "Kung Fu");
 });
 
@@ -120,7 +120,7 @@ test("curated: other names and HackStore by slug; a miss is remembered only when
   assert.equal(d.found["Shrek|movie|2001"], null);
 });
 
-test("160 searches the first run, then 40, 3 at a time; found and not found are remembered 7 days", async () => {
+test("240 searches the first run, then 60, 3 at a time; found and not found are remembered 7 days", async () => {
   let calls = 0, active = 0, peak = 0;
   const search = async (q) => {
     calls++; peak = Math.max(peak, ++active);
@@ -129,14 +129,14 @@ test("160 searches the first run, then 40, 3 at a time; found and not found are 
     return q === "Shrek" ? [item(1000, "movie", { title: "Shrek", year: "2001" })] : [];
   };
   const first = await build({ search });
-  assert.ok(calls <= 160 && calls > 40);
+  assert.ok(calls <= 240 && calls > 60);
   assert.equal(peak, 3);
   assert.equal(first.found["Shrek|movie|2001"].ref, "lm:1000:movie:t-1000:2026");
   assert.equal(first.found["Titanic|movie|1997"], null);
   const asked = [];
   let slugs = 0;
   await build({ previous: first, search: async (q) => { asked.push(q); return []; }, hsFind: async () => { slugs++; return null; } });
-  assert.ok(asked.length + slugs <= 40);
+  assert.ok(asked.length + slugs <= 60);
   assert.ok(!asked.includes("Shrek") && !asked.includes("Titanic"));
   const later = [];
   await build({ now: NOW + 8 * DAY, previous: first, search: async (q) => { later.push(q); return []; } });
@@ -150,12 +150,42 @@ test("a site that fails twice is left alone and nothing is remembered as missing
   assert.deepEqual(d.found, {});
 });
 
-test("curated lists hold about 40 titles each", () => {
-  for (const [id, list] of Object.entries(CURATED)) assert.ok(list.length >= 38 && list.every((e) => e.title && e.year > 1970 && e.kind), id);
+test("curated lists hold about 30 to 40 titles each", () => {
+  for (const [id, list] of Object.entries(CURATED)) assert.ok(list.length >= 30 && list.every((e) => e.title && e.year >= 1940 && e.kind), id);
+});
+
+test("alquiladas: TMDB's trending in its order, then the Top 10's from 2015 on, then older", async () => {
+  const s = snapshots();
+  s.inicio.rows[0].items = [item(1, "movie", { year: "1990" }), ...many(2, 9)];
+  assert.equal((await build({ snapshots: s })).shelves[0].items.at(-1).id, "lm-1");
+  const trending = [{ title: "Hot", year: 2026, kind: "movie", tmdb: 77 }, { title: "Gone", year: 2026, kind: "movie", tmdb: 78 }];
+  const tmdb = { find: async () => null, trending: async () => trending, details: async () => null };
+  const d = await build({ snapshots: s, tmdb, search: async (q) => (q === "Hot" ? [item(1500, "movie", { title: "Hot" })] : []) });
+  assert.deepEqual(d.shelves[0].items.slice(0, 2).map((c) => c.id), ["lm-1500", "lm-2"]);
+  assert.equal(d.shelves[0].items.length, 10);
+});
+
+test("a genre shelf: 8 new ones, then the curated, then the rest from 1985 on", async () => {
+  const s = snapshots();
+  s.peliculas.rows[0].items = [item(399, "movie", { year: "1950" }), ...many(400, 10), item(420, "movie", { year: "1990" })];
+  const d = await build({ snapshots: s, search: async (q) => (q === "Annabelle" ? [item(1600, "movie", { title: "Annabelle", year: "2014" })] : []) });
+  const ids = d.shelves.find((x) => x.id === "terror").items.map((c) => c.id);
+  assert.equal(ids[8], "lm-1600");
+  assert.ok(ids.includes("lm-420") && !ids.includes("lm-399"));
+});
+
+test("trending skips news, talk, reality and soaps; a title takes TMDB's accents", async () => {
+  const results = [{ id: 1, media_type: "tv", name: "A", first_air_date: "2026-01-01", genre_ids: [18] }, { id: 2, media_type: "tv", name: "B", first_air_date: "2026-01-01", genre_ids: [10764] }, { id: 3, media_type: "person" }];
+  const t = await makeTmdb({ key: "K", fetchFn: async () => ({ ok: true, json: async () => ({ results }) }) }).trending();
+  assert.deepEqual([...new Set(t.map((e) => e.tmdb))], [1]);
+  const s = snapshots();
+  s.inicio.rows[1].items = many(100, 8).map((i, n) => ({ ...i, title: "Resurreccion " + n, ids: { tmdb: 100 + n } }));
+  const d = await build({ snapshots: s, tmdb: { find: async () => null, trending: async () => [], details: async (id) => (id >= 100 && id < 108 ? { title: "Resurrección " + (id - 100) } : null) } });
+  assert.ok(d.hero.some((h) => h.card.title.startsWith("Resurrección")));
 });
 
 test("with TMDB: es-MX posters, w780 and w1280 in the hero; the key never reaches a log", async () => {
-  const tmdb = { find: async () => null, details: async () => ({ popularity: 1, poster: "/p.jpg", backdrop: "/b.jpg", language: "ja" }) };
+  const tmdb = { find: async () => null, trending: async () => [], details: async () => ({ popularity: 1, poster: "/p.jpg", backdrop: "/b.jpg", language: "ja" }) };
   const s = snapshots();
   for (const r of Object.values(s).flatMap((x) => x.rows)) r.items = r.items.map((i) => ({ ...i, ids: { tmdb: Number(i.id.slice(3)) } }));
   const d = await build({ tmdb, snapshots: s });
