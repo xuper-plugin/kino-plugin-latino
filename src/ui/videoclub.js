@@ -9,7 +9,7 @@ import { VC_CLEAR, VC_WALL, VC_GLOW, VC_WOOD16, VC_WOOD20, VC_SPINE, VC_BOX_GLOW
 
 const W = 426, HERO_H = 392, NEON_H = 105; // 95 dp of sign and 10 of the 14 before the counter (the page gap is 4)
 const BOX_W = 104, BOX_H = 156, GAP = 9;
-const SHELF_MAX = 16, BOXES = 160; // a sideways scroll draws all it holds: these keep the screen under Kino's 600 nodes
+const SHELF_MAX = 16, BOXES = 118; // a sideways scroll draws all it holds: these keep the screen under Kino's 600 nodes
 /** The home's rows a shelf of the file already is, by the shelf's id. */
 const SAME = { "top10": "alquiladas", "lm-movies": "llegadas", "lm-series": "llegadas", "hs-latest": "llegadas", "g-accion-movie": "palomitas",
   "g-comedia-movie": "risa", "g-animacion-movie": "ninos", "g-kids-tv": "ninos", "g-drama-tv": "maraton", "g-crimen-tv": "maraton" };
@@ -63,8 +63,9 @@ function page(hero, i, en) {
   const h = hero[i], c = h.card, n = hero.length, k = c.id;
   return { type: "Stack", key: "vcSlide-" + k, fill: true, children: [
     img("vcPage-" + k, VC_CLEAR, "", `${W}:${HERO_H}`),
-    ...counterBox("vcPrev-" + k, hero[(i + n - 1) % n].card, 16, 118, 177).slice(0, 1),
-    ...counterBox("vcNext-" + k, hero[(i + 1) % n].card, W - 16 - 118, 118, 177).slice(0, 1),
+    // the two behind are only seen: each opens from its own page
+    ...[["vcPrev-", hero[(i + n - 1) % n].card, 16], ["vcNext-", hero[(i + 1) % n].card, W - 16 - 118]].map(([key, c2, left]) =>
+      img(key + k, c2.poster, c2.title, "118:177", { radius: "medium", positioned: at(left, 310 - 177, 118, 177) })),
     img("vcGlow-" + k, VC_BOX_GLOW, "", "272:344", { positioned: at(77, 0, 272, 344) }),
     ...counterBox("vcBox-" + k, c, 111, 204, 306),
     ...(h.sticker ? [sticker(k, h, en)] : []),

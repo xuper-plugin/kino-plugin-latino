@@ -4613,7 +4613,7 @@ var BOX_W = 104;
 var BOX_H = 156;
 var GAP = 9;
 var SHELF_MAX = 16;
-var BOXES = 160;
+var BOXES = 118;
 var SAME = {
   "top10": "alquiladas",
   "lm-movies": "llegadas",
@@ -4672,8 +4672,8 @@ function page3(hero2, i, en) {
   const h = hero2[i], c = h.card, n = hero2.length, k = c.id;
   return { type: "Stack", key: "vcSlide-" + k, fill: true, children: [
     img2("vcPage-" + k, VC_CLEAR, "", `${W}:${HERO_H2}`),
-    ...counterBox("vcPrev-" + k, hero2[(i + n - 1) % n].card, 16, 118, 177).slice(0, 1),
-    ...counterBox("vcNext-" + k, hero2[(i + 1) % n].card, W - 16 - 118, 118, 177).slice(0, 1),
+    // the two behind are only seen: each opens from its own page
+    ...[["vcPrev-", hero2[(i + n - 1) % n].card, 16], ["vcNext-", hero2[(i + 1) % n].card, W - 16 - 118]].map(([key, c2, left]) => img2(key + k, c2.poster, c2.title, "118:177", { radius: "medium", positioned: at(left, 310 - 177, 118, 177) })),
     img2("vcGlow-" + k, VC_BOX_GLOW, "", "272:344", { positioned: at(77, 0, 272, 344) }),
     ...counterBox("vcBox-" + k, c, 111, 204, 306),
     ...h.sticker ? [sticker(k, h, en)] : [],
