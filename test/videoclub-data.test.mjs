@@ -165,12 +165,12 @@ test("alquiladas: TMDB's trending in its order, then the Top 10's from 2015 on, 
   assert.equal(d.shelves[0].items.length, 10);
 });
 
-test("a genre shelf: 8 new ones, then the curated, then the rest from 1985 on", async () => {
+test("a genre shelf: 3 new ones, then the curated, then the rest from 1985 on", async () => {
   const s = snapshots();
   s.peliculas.rows[0].items = [item(399, "movie", { year: "1950" }), ...many(400, 10), item(420, "movie", { year: "1990" })];
   const d = await build({ snapshots: s, search: async (q) => (q === "Annabelle" ? [item(1600, "movie", { title: "Annabelle", year: "2014" })] : []) });
   const ids = d.shelves.find((x) => x.id === "terror").items.map((c) => c.id);
-  assert.equal(ids[8], "lm-1600");
+  assert.equal(ids[3], "lm-1600");
   assert.ok(ids.includes("lm-420") && !ids.includes("lm-399"));
 });
 

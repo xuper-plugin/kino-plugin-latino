@@ -14,7 +14,7 @@ const KEEP_DAYS = 30;
 const KEEP_MS = 12 * 3600 * 1000; // an unchanged file under this age is not rewritten (no empty commit)
 const FIRST_SEARCHES = 240, MAX_SEARCHES = 60, MAX_CHECKS = 60; // the first run has nothing remembered yet
 const AT_ONCE = 3;
-const TRENDING = 10, RECENT_IN_GENRE = 8, OLDEST_UNCURATED = 1985, TOP_SINCE = 2015, ENOUGH = 12;
+const TRENDING = 10, RECENT_IN_GENRE = 3, OLDEST_UNCURATED = 1985, TOP_SINCE = 2015, ENOUGH = 12;
 const NOT_FICTION = [10763, 10767, 10764, 10766]; // TMDB's news, talk, reality and soap
 const MIN_SHELF = 6, MAX_SHELF = 24, MIN_SHELVES = 5, MIN_HERO = 4, MAX_HERO = 6;
 const LANG = { Latino: "L", Castellano: "E", Subtitulado: "S" };
