@@ -110,14 +110,14 @@ function crop(sheet, y0, w, h, max) {
 const SIGN = { w: 320, h: 48 }, STICKER = { w: 240, h: 86 }, NEON = { w: 426, h: 105 }, FRAME = { w: 394, h: 80 }, NUMBER = { w: 32, h: 32 };
 const TONES = { plain: ["#fff3d6", "#2a120a", "#c9a566"], red: ["#3a0808", "#ff6a5e", "#1c0303"], yellow: ["#ffd23c", "#2a120a", "#b98a12"], blue: ["#1f3a8a", "#cfe0ff", "#101d45"] };
 const SIGNS = {
-  alquiladas: ["Las más alquiladas", "Most rented"], doblajes: ["Doblajes que no se olvidan", "Unforgettable dubs"],
+  alquiladas: ["Las más vistas", "Most watched"], doblajes: ["Doblajes que no se olvidan", "Unforgettable dubs"],
   llegadas: ["Recién llegadas en latino", "Just arrived in Latin Spanish"], terror: ["Pasillo de terror", "Horror aisle", "red"],
   ninos: ["Pasillo de los niños", "Kids aisle", "yellow"], anime: ["Pasillo de anime", "Anime aisle", "blue"],
   noventas: ["Clásicos de los 90", "90s classics"], palomitas: ["Para verla con palomitas", "With popcorn"], corea: ["Pasillo de Corea", "Korean aisle"],
   risa: ["Pasillo de la risa", "Comedy aisle", "yellow"], maraton: ["Para maratonear", "Binge-worthy"], seen: ["Las que dejaste a medias", "Pick up where you left off"],
 };
 const DAYS = [["LUNES", "MONDAY"], ["MARTES", "TUESDAY"], ["MIÉRCOLES", "WEDNESDAY"], ["JUEVES", "THURSDAY"], ["VIERNES", "FRIDAY"], ["SÁBADO", "SATURDAY"], ["DOMINGO", "SUNDAY"]];
-const STICKERS = [...["LLEGÓ HOY", "ARRIVED TODAY", "LLEGÓ AYER", "ARRIVED YESTERDAY", "RECIÉN LLEGADA", "JUST ARRIVED", "LA MÁS PEDIDA", "MOST WANTED"],
+const STICKERS = [...["LLEGÓ HOY", "ARRIVED TODAY", "LLEGÓ AYER", "ARRIVED YESTERDAY", "RECIÉN LLEGADA", "JUST ARRIVED", "LA MÁS VISTA", "MOST WATCHED"],
   ...DAYS.flatMap(([es, en]) => ["LLEGÓ EL " + es, "ARRIVED " + en])];
 const SUB = ["VIDEOCLUB · ABIERTO 24 HORAS", "VIDEO STORE · OPEN 24 HOURS"];
 

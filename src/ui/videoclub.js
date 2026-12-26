@@ -27,11 +27,12 @@ const cut = (s, n = 24) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" :
 /** The sign over the door, under the status bar; Search and the menu on its right, left of Kino's own Close. */
 function neon(c, lang) {
   const { top, right } = c.insets;
-  const h = top + NEON_H;
+  const drop = c.immersive ? 26 : 0; // under the buttons' row: beside it, Search sat on the sign's glow
+  const h = top + drop + NEON_H;
   const button = (key, icon, es, en, onPressed) => ({ type: "IconButton", key, icon, ...twin(es, en, "labelText"), ...twin(es, en, "tooltip"), onPressed });
   return { type: "Stack", key: "vcNeon", ...PHONE, children: [
     img("vcNeonBox", VC_CLEAR, "", `${W}:${h}`),
-    img("vcNeonSign", VC_NEON[lang], "Latino", `${W}:${NEON_H}`, { positioned: { left: 0, top: pct(top, h), width: "100%", height: pct(NEON_H, h) } }),
+    img("vcNeonSign", VC_NEON[lang], "Latino", `${W}:${NEON_H}`, { positioned: { left: 0, top: pct(top + drop, h), width: "100%", height: pct(NEON_H, h) } }),
     ...(c.immersive ? [{ type: "Row", key: "vcBar", positioned: { top, right: right + 56 }, children: [
       button("searchButton", "search", "Buscar", "Search", searchGo(c)),
       button("menuButton", "more_vert", "Menú", "Menu", "nav.menu"),
@@ -39,9 +40,13 @@ function neon(c, lang) {
   ] };
 }
 
+/** A poster to press: the press on a box around the picture, as Kino takes none on an Image. */
+const pressed = (key, c, aspect, positioned) => ({ type: "Stack", key, radius: "medium", onTap: titleGo(c), positioned, children: [
+  img(key + "-i", c.poster, c.title, aspect, { radius: "medium", positioned: { top: 0, left: 0, right: 0, bottom: 0 } })] });
+
 /** A box on the counter: the poster and the spine's shade over it (the picture of the shade is 112 wide for a 104 box). */
 const counterBox = (key, c, left, w, h) => [
-  img(key, c.poster, c.title, `${w}:${h}`, { radius: "medium", onTap: titleGo(c), positioned: at(left, 310 - h, w, h) }),
+  pressed(key, c, `${w}:${h}`, at(left, 310 - h, w, h)),
   img(key + "-s", VC_SPINE, "", `${Math.round((w * 112000) / 104) / 1000}:${h}`, { positioned: at(left, 310 - h, (w * 112) / 104, h) }),
 ];
 
@@ -80,7 +85,7 @@ const counter = (hero, en) => ({ type: "Stack", key: "vcHero", ...PHONE, childre
 const dice = () => ({ type: "Stack", key: "vcDice", fill: true, onTap: "dice", children: [
   img("vcDiceFrame", VC_FRAME, "", "394:80"),
   { type: "Column", key: "vcDiceText", positioned: { left: pct(73, 394), right: 8, top: pct(19, 80) }, children: [
-    { type: "Text", key: "vcDiceT", style: "h4", bold: true, maxLines: 1, ...twin("¿No sabes qué llevar?", "Don't know what to take?") },
+    { type: "Text", key: "vcDiceT", style: "h4", bold: true, maxLines: 1, ...twin("¿No sabes qué ver?", "Not sure what to watch?") },
     { type: "Text", key: "vcDiceS", style: "p", color: "muted", maxLines: 1, ...twin("Que el del videoclub te escoja una", "Let the video store guy pick one") },
   ] },
 ] });
@@ -104,7 +109,7 @@ function strip(c, key, items, numbered) {
     const x = start + i * (BOX_W + GAP), id = `${key}-${it.id}`;
     const place = (dx, y, width, height) => ({ top: y, height, left: pct(x + dx, total), width: pct(width, total) });
     return [
-      img(id, it.poster, it.title, `${BOX_W}:${BOX_H}`, { radius: "medium", onTap: titleGo(it), positioned: place(0, top, BOX_W, BOX_H) }),
+      pressed(id, it, `${BOX_W}:${BOX_H}`, place(0, top, BOX_W, BOX_H)),
       img(id + "-s", VC_SPINE, "", `112:${BOX_H}`, { positioned: place(0, top, 112, BOX_H) }),
       ...(numbered && VC_NUMBERS[i] ? [img(id + "-n", VC_NUMBERS[i], String(i + 1), "1:1", { positioned: place(BOX_W + 6 - 32, 0, 32, 32) })] : []),
     ];

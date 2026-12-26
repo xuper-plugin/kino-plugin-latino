@@ -343,7 +343,7 @@ export async function screenEvent(ev) {
           return { state: { ...w, homeLoad: false, homeFailed: true, homeForce: false } };
         }
       }
-      case "dice": { // "¿No sabes qué llevar?": any title of the shelves, never the same one twice in a row
+      case "dice": { // "¿No sabes qué ver?": any title of the shelves, never the same one twice in a row
         const vc = readVideoclub();
         const pool = vc ? [...new Map(vc.shelves.flatMap((s) => s.items).map((c) => [c.id, c])).values()].filter((c) => c.id !== state.dice) : [];
         if (!pool.length) return {};

@@ -93,6 +93,7 @@ test("the counter: a page a title with its neighbours, its label and its button"
   assert.equal(find(t, "vcPages6").autoPlayMs, 6000);
   assert.equal(find(t, "vcPrev-h1").url, "https://img.test/h6.jpg");
   assert.equal(find(t, "vcNext-h1").url, "https://img.test/h2.jpg");
+  for (const n of nodes(t)) if (n.type === "Image") assert.equal(n.onTap, undefined, "Kino takes no press on an Image: " + n.key);
   assert.equal(find(t, "vcBox-h1").onTap.go.title.id, "h1");
   assert.equal(find(t, "vcWatch-h1").onTap.go.play.id, "h1");
   assert.equal(find(t, "vcWatchT-h1").text, "▶ Ver Titulo h1 en latino");
