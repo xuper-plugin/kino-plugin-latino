@@ -1,6 +1,6 @@
-// "El videoclub del barrio" (the phone's Inicio): home/videoclub.json on the repo's main branch, read like the other snapshots, kept in
+// "El videoclub del barrio" (Inicio on the phone and the TV): home/videoclub.json on the repo's main branch, read like the other snapshots, kept in
 // memory and as a trimmed copy in kino.storage. Shape: { v:1, at, hero:[{ card, sticker, stickerEn }],
-// shelves:[{ id, title, titleEn, tone?, numbered?, items:[card] }] }; card: { id, ref, title, kind, year?, poster }.
+// shelves:[{ id, title, titleEn, tone?, numbered?, items:[card] }] }; card: { id, ref, title, kind, year?, poster, genre? }.
 import { snapshotUrl, SNAPSHOT_TIMEOUT_MS } from "../std/index.js";
 import { within } from "../util/time.js";
 
@@ -21,7 +21,7 @@ const list = (v) => (Array.isArray(v) ? v : []);
 function card(c) {
   if (!c || !str(c.id) || !str(c.ref) || !str(c.title) || !/^https:\/\//.test(str(c.poster)) || (c.kind !== "movie" && c.kind !== "series")) return null;
   const year = /^\d{4}$/.test(String(c.year)) ? String(c.year) : "";
-  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...(year ? { year } : {}) };
+  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...(year ? { year } : {}), ...(str(c.genre) ? { genre: c.genre } : {}) };
 }
 
 /** The file's content with the thresholds applied; null when it is not this file or it is too thin. */

@@ -377,8 +377,8 @@ function toEmbeds(source, rows3) {
     const lang = normLang(row.lang);
     if (!lang) continue;
     const known = serverFromHost(embedUrl);
-    const label3 = String(row.server || "").trim().toLowerCase();
-    const server = known || (label3 && label3 !== "online" ? label3 : hostLabel(embedUrl));
+    const label4 = String(row.server || "").trim().toLowerCase();
+    const server = known || (label4 && label4 !== "online" ? label4 : hostLabel(embedUrl));
     out.push({ source, lang, server, embedUrl, quality: qualityOf(row.quality) });
   }
   return out;
@@ -411,9 +411,9 @@ function toItem(post3, { prefix, base, tables = {} }) {
     year: y,
     overview: cleanText(post3.overview)
   };
-  const img3 = (p) => p ? /^https?:/.test(p) ? p : base + p : null;
-  const poster = img3(post3.images && post3.images.poster);
-  const backdrop = img3(post3.images && post3.images.backdrop);
+  const img4 = (p) => p ? /^https?:/.test(p) ? p : base + p : null;
+  const poster = img4(post3.images && post3.images.poster);
+  const backdrop = img4(post3.images && post3.images.backdrop);
   if (poster) item3.poster = poster;
   if (backdrop) item3.backdrop = backdrop;
   const original = cleanText(post3.original_title);
@@ -821,9 +821,9 @@ function options2(html) {
   }
   return out;
 }
-var splitLabel = (label3) => {
-  const i = label3.lastIndexOf("-");
-  return i < 0 ? { server: "", lang: label3 } : { server: label3.slice(0, i).trim(), lang: label3.slice(i + 1).trim() };
+var splitLabel = (label4) => {
+  const i = label4.lastIndexOf("-");
+  return i < 0 ? { server: "", lang: label4 } : { server: label4.slice(0, i).trim(), lang: label4.slice(i + 1).trim() };
 };
 async function embedRows(page4, req) {
   const opts = options2(page4).slice(0, MAX_OPTIONS);
@@ -1425,8 +1425,8 @@ function players(html) {
   for (const tab of html.split(/<button\b[^>]*class='[^']*\bbutton\b[^']*'/).slice(1)) {
     const lang = (/>([^<]{3,40})<svg/.exec(tab) || [])[1] || "";
     for (const m of tab.matchAll(/<li\b[^>]*\bdata-server="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)) {
-      const label3 = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      out.push({ value: m[1], name: label3.split(/\s+-\s+/)[0].trim(), lang: lang.trim() });
+      const label4 = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      out.push({ value: m[1], name: label4.split(/\s+-\s+/)[0].trim(), lang: lang.trim() });
     }
   }
   return out;
@@ -1441,13 +1441,13 @@ async function list11(title, { req }) {
   const t2 = title.titles || {};
   const terms = [...new Set([t2.esMX, t2.original].map(searchTerm).filter(Boolean))];
   return orEmpty(async () => {
-    let body = null, at2 = null;
+    let body = null, at3 = null;
     for (const q of terms) {
       const html = await page2(`${SITE11}/search/${encodeURIComponent(q + " ")}`, req);
       const hit = html && matches2(results2(html, title.kind), title)[0];
       if (!hit) continue;
-      at2 = tv ? `${hit.url}/season/${Number(title.season)}/episode/${Number(title.episode)}` : hit.url;
-      body = await page2(at2, req);
+      at3 = tv ? `${hit.url}/season/${Number(title.season)}/episode/${Number(title.episode)}` : hit.url;
+      body = await page2(at3, req);
       if (!body) continue;
       const y = yearIn((/<title>([^<]*)<\/title>/i.exec(body) || [])[1]);
       if (tv ? episodeYearOk(y, title) : yearMatches(y, title.year)) break;
@@ -1458,7 +1458,7 @@ async function list11(title, { req }) {
     const rows3 = [];
     for (const p of wanted) {
       try {
-        const html = await page2(`${SITE11}/player/${btoa(p.value)}`, req, at2);
+        const html = await page2(`${SITE11}/player/${btoa(p.value)}`, req, at3);
         const url = html && (/location\.href\s*=\s*['"](https?:\/\/[^'"]+)['"]/.exec(html) || [])[1];
         if (url) rows3.push({ url, lang: p.lang, server: p.name });
       } catch (e) {
@@ -2070,7 +2070,7 @@ function readHealth(kino2) {
 function recordRun(kino2, results3) {
   try {
     const h = readHealth(kino2);
-    const at2 = Date.now();
+    const at3 = Date.now();
     const offline = results3.length >= OFFLINE_RUN && results3.every((r) => !r.ok);
     for (const { id: id12, ok } of results3) {
       const before = h[id12] || {};
@@ -2083,7 +2083,7 @@ function recordRun(kino2, results3) {
         }
         reported = true;
       }
-      h[id12] = { ok: !!ok, fails, at: at2, ...reported ? { reported: true } : {} };
+      h[id12] = { ok: !!ok, fails, at: at3, ...reported ? { reported: true } : {} };
     }
     kino2.storage.set(KEY, JSON.stringify(h));
   } catch (_) {
@@ -2248,11 +2248,11 @@ async function collect(kino2, title, { enabled, sources = SOURCES, phaseMs = PHA
     await Promise.race([allAnswered, timeUp.catch(() => {
     })]);
     phase.left = 0;
-    const cut3 = (s) => early && !answers.has(s.id);
-    recordRun(kino2, toAsk.filter((s) => !cut3(s)).map((s) => ({ id: s.id, ok: !!answers.get(s.id) && !answers.get(s.id).failed })));
+    const cut4 = (s) => early && !answers.has(s.id);
+    recordRun(kino2, toAsk.filter((s) => !cut4(s)).map((s) => ({ id: s.id, ok: !!answers.get(s.id) && !answers.get(s.id).failed })));
     for (const s of toAsk) {
       const r = answers.get(s.id);
-      if (cut3(s)) {
+      if (cut4(s)) {
         down = false;
         done.add(s.id);
         continue;
@@ -3709,6 +3709,7 @@ function tgHandle(event, k) {
 function tgDecorate(tree, ctx) {
   const t2 = tgOf(ctx);
   if (!t2 || !t2.fab && !t2.welcome || !tree || typeof tree !== "object") return tree;
+  if (!t2.welcome && ctx && ctx.device === "tv") return tree;
   if (t2.welcome) {
     return {
       type: "Scaffold",
@@ -3753,8 +3754,8 @@ function snapshotRows(text5, tab, now = Date.now()) {
     return null;
   }
   if (!o || o.v !== SNAPSHOT_VERSION || o.tab !== tab || !Array.isArray(o.rows) || o.rows.length === 0) return null;
-  const at2 = Number(o.at);
-  if (!Number.isFinite(at2) || now - at2 > SNAPSHOT_MAX_AGE_MS || at2 - now > 60 * 60 * 1e3) return null;
+  const at3 = Number(o.at);
+  if (!Number.isFinite(at3) || now - at3 > SNAPSHOT_MAX_AGE_MS || at3 - now > 60 * 60 * 1e3) return null;
   return o.rows;
 }
 var lastSource = null;
@@ -4319,7 +4320,7 @@ var list12 = (v) => Array.isArray(v) ? v : [];
 function card(c) {
   if (!c || !str(c.id) || !str(c.ref) || !str(c.title) || !/^https:\/\//.test(str(c.poster)) || c.kind !== "movie" && c.kind !== "series") return null;
   const year2 = /^\d{4}$/.test(String(c.year)) ? String(c.year) : "";
-  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...year2 ? { year: year2 } : {} };
+  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...year2 ? { year: year2 } : {}, ...str(c.genre) ? { genre: c.genre } : {} };
 }
 function cleanVideoclub(d) {
   if (!d || d.v !== 1) return null;
@@ -4349,8 +4350,8 @@ function readVideoclub() {
 }
 function videoclubStale(now = Date.now()) {
   try {
-    const at2 = Number(getKino().storage.get(AT_KEY)) || 0;
-    return now - at2 > STALE_MS || at2 > now;
+    const at3 = Number(getKino().storage.get(AT_KEY)) || 0;
+    return now - at3 > STALE_MS || at3 > now;
   } catch {
     return false;
   }
@@ -4408,7 +4409,7 @@ function menuView(ctx) {
     { type: "Text", key: "menuTitle", style: "h4", bold: true, padding: { x: 16, y: 8 }, ...twin3("Men\xFA", "Menu") },
     ...SECTIONS.map((s) => tile("menu-" + s.id, ICONS[s.id] || "list", s.label, s.labelEn, "nav." + s.id, s.id === from)),
     // the videoclub's Inicio has no Reload button of its own
-    ...ctx && ctx.device === "tv" || !readVideoclub() ? [] : [tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome")],
+    ...!readVideoclub() ? [] : [tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome")],
     tile("menu-settings", "settings", "Ajustes", "Settings", "openSettings", false)
   ] };
   return shell(ctx, { section: "menu", body, root: { onBack: "nav." + from } });
@@ -4532,7 +4533,7 @@ function top10(data) {
   const items = trendingOf(data);
   return items.length >= TOP_MIN ? items.slice(0, TOP_N) : [];
 }
-var moodTiles = () => MOODS.map(([slug2, label3, labelEn]) => ({ label: label3, labelEn, ref: `genre:${slug2}:movie` }));
+var moodTiles = () => MOODS.map(([slug2, label4, labelEn]) => ({ label: label4, labelEn, ref: `genre:${slug2}:movie` }));
 var railItems = (items, wide = false) => items;
 function railNode(row, { wide = false, focus } = {}) {
   const items = railItems(row.items, wide);
@@ -4728,14 +4729,14 @@ function shelf(c, s, lang) {
     img2("vcWood-" + s.id, VC_WOOD16, "", null, { h: 32 })
   ] };
 }
-function shelvesOf(vc, data) {
+function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const rows3 = data ? data.rows : [];
   const have = new Set(vc.shelves.map((s) => s.id));
   const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, items: r.items.filter((x) => x.poster) });
   const seen = rows3.filter((r) => r.id === "seen").map(own);
   const left = rows3.filter((r) => r.id !== "seen" && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
-  const per = Math.min(SHELF_MAX, Math.floor(BOXES / all.length));
+  const per = Math.min(max, Math.floor(boxes / all.length));
   return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
 }
 function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
@@ -4778,7 +4779,7 @@ var pinned = () => {
 };
 var askVideoclub = (ctx) => {
   const s = ctx && ctx.state || {};
-  return !(ctx && ctx.device === "tv") && !s.vcTried && !s.homeFailed && videoclubStale();
+  return !s.vcTried && !s.homeFailed && videoclubStale();
 };
 var LOAD_MS = 1e3;
 var gen = (state) => {
@@ -4823,11 +4824,189 @@ function homeView(ctx, data, { section: section2 = "home", kind } = {}) {
   return shell(ctx, { section: section2, body: c.immersive ? scene : { type: "Stack", key: "vcScene", flex: 1, children: scene }, root, inset: false, bare: true });
 }
 
+// src/ui/artTv.js
+var TV_WALL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAIcAQMAAAADk1U4AAAABlBMVEUdDwsXCgiiI20XAAAAAnRSTlP//8i138cAAAD/SURBVHja7c2xDQAwCASxF9l/Zyo2QKHxVdc5md7fqxwFBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBgMBoPBYDAYDAaDwfs1X34EW6yvFJ4AAAAASUVORK5CYII=";
+var TV_LAMPS = "data:image/png;base64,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";
+var TV_NEON = "data:image/png;base64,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";
+var TV_NEON_LINE = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAACEBAMAAADcqKa9AAAAGFBMVEX/3aUAAAD/2KD/2aD/2qH/2KD/2aD/26DvQEpDAAAACHRSTlMSANh+Tqn9L5ZXT1MAAAVYSURBVHja7dnPb+I4FAdwCFPNNSaJuNKFute2h5wXNOJcOpL3buDdYTT//8r2848E4tJoDrvS952YUJznT/zjOTMRiD8UxQTxhwKUoAQlKBGgBOX/MiRthGhpbyojZT4L0RCRXrtiyXx2X4ryjWg95SKqlkT2Tyo68CWpz+FfioieprkqTNHRfVhIIlpN3UdtL13MTV/Np51JxSY1N9foFDPptFZukysFPaff7Uz+O9eeEDPJDbokV9PwVyff1hvRakRdOVHmHmyYUBKnk1DaDi75dqb/hzxlt0O9KKVP3VLS+zClazKl3IZf+KjMFRYSbYbSDAE6TWOSy/BoNauau+sxlDt6FKV0zXQo3aVI6brM97vQHZSnzH3r0JRr95ih1OcupeXwHgllfMzDlPYp8GNIkzRjYxNHyShKMxtqbjBQHs2E2fNn4ae6fpnx1VLR6Txb5Sg3lyxlQ5JTX0hdbt3PIuVjZJhJVqh8KgXpvx/Iz1j33Xq69V83NExZSlpPVJqk9o9W8+SrSb98+xhD2dAhJBkpDdayS7kzixHPnTqsN8OUVZbyQh+cuvFr+qMyoRSqT2mTUGFq9hPZZigrM8QbCpOw9pQN/cUN5vPOUZoROedWEkpRuMQjpd2aCpdvE2+XGZXrzH1b2vJNzah8c59vUpZ++AZKa1uExMI4P/IE1cOUZuAI32JKeaGf/Pua6GUcpVknLzxAUsrGo/lly84zvpr0Y3itDAP3Vkg94zYWcSNI10q7QBqGB7+oVtFqY9bOQ3+cL5n0Z5+SQicK+3x5yVC02fpWWvohT36t1KMsJ6bBlp97SlldU27C6L/EZO+lVJ1ps5Anv0BbSgd3i5JClVMFe/Nd06Nc+CW11b+GKV3iylPGQkDqCe+9ZoHIjoJhyh29Kj29Z1R+kbKz5rj+Jwvb0ZcNbgdfD1P6H+Yptzyya3movkC58mXEyffeJnQaRVnQkod2h3LuKf1U7k7w9RBl2MBmlOL1KOf07O9m/HgjvbVWhqKpN8F7lDO/whW0r4bXSpd4Shl7seNlzliOGZYT0dAqrueRkgdepFRu2zk6icM1pbKbY6wFVKdc6U5wWzn6elV76FuU78rPwbDtSLftPHcPT+t0DD4OUM7dtuMeq6Ifks1c1bqMR7nXMZSmolpeUZbSpXNVDC25prguhgxdkdQCuXzaeKD6hHJf+BvkiqEqjN08Zb8Y4v5w5W5vVL+L3ii4m9IUD/s+ZfnGWJGyIP3iC+OFpKdpv0Tf0eq74k7YCU6bzLExpM4TfDpEWfuFolOi/+62XgTYPKUp0b+rOHX8c2rjWarSL99GjkqzZGx6lHHTaJLRkxzX2uTg6I99BcVtWyWHzJvHRj01IyS2e7g6OO5jib7vUvLB8WprOYQh+tnBMdR+tZvhttLkqVER0ci1UuxCn1NK/dqj7LxEqG5QLmTszievM2yJH2b17dcZgfLChIHyxuuM9l7K7uuMDa8T9tHyilSlTX2RsggPOH3J9i76lJ1XWw+S/yRS2mtncc9LNrd7udSHXrIFSr8ORsryg/Q/YhSlSfLpHLvrZrg7vbV2XTDdfDqPo0Tg/8HxHxKgRIASlKAEJQKUoAQlApSgBCUoEaAEJSgRoAQlKEGJACUoQYkAJShBCUoEKEEJSgQoQQlKUCJACUpQIkAJSlCCEgFKUIISAUpQghKUCFCCEpSgRIASlKBEgBKUoAQlApSgBCUClKAEJSgRoAQlKBGgBCUoQYkAJShBiQAlKEEJSgQoQQlKBChBCUpQIkAJSlAiQAlKUIISAUpQghIBSlCCEpQIUIISlKBEgPI/Ff8CQXJQUIfaYAsAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApQAAACEBAMAAADcqKa9AAAAGFBMVEX/3KEAAAD/2aD/2aD/2qH/2aD/2KD/2J/Dta8EAAAACHRSTlMfAMp9Tf2q4m3D394AAAUDSURBVHja7dlNj5tIEAZggyNzpW3E2dYE7XU8EtrrEMmaO6bgOlaEcrW0w+7fXzX9Vd0Yj5fksJHeusSxcdP10B/VnpVA/KKIV4hfFKAEJShBiQAlKH/LKKgSoqSLrIx6+VqInIi6r6pYkq/VhyJ9IfoaeaVUVhCNFybyMjqrN/+g7l19Lt+uq7Chm8Faz+T934NvJdQKsdO30PGlMK0LkRYd71smL8/M5emfup9CbOkq8z3aRJ+DVBbHqpetakNGSbQPBWL3rul+b/wY5fhmV1lKmdMDlKx1Salb4JRdFVKWRNTo1zu6Q/kmm3m/SUl15KeynPJEB/tEPUp1C5dLOrh3bfdvUG7Glx+OkqoHKHnrI6XM2Kek/S1K06H4DmU2Nt5GNylV8y6V5ZQxXdV9OWWTftO3yO1jz6l7XvsaW6qj9ZP5+Grya1ffdIYJHb4MptvNvX7w1jNq01Jd7r6VyEwDypfXbCA9w/s7lDF1rxtS/fApm7SgQ5jKUsp87GETUMoBf/VzOcmRVhowTdkwi6tes+gix9hRU4r+IUreumTIlYJH2UW7ycDRKHLgzVOO7fZq+QgoxclQNj97Bl/Je241A6MUSTgsxq0p9nLZsvluKLMxpdLMykcpeeuyS7sp5T90mVLqLouY7mw7Yxd0QrOUdfSzlGlRR4metpzSDgvSM6OQ/+ReLjuzADHK3bhY6A4mdFjr0eIauhm8dW9Umm8l9ETNhDIdtEDflgEl2wgLuYdt1X8CyqxQL3kqSymlX6kfLafcTSkrA8V3cNMBR3keKa922zmLm5SJlzpvXa2VHyHlvqjXIaWZJTu63qEc5Ef5LUq7G/FUFlOe6NjrXnwyKieUYj2QWTxnKXldefSm5mWW0m6snPJwou8BZTboEueNjgspTV3JUllMKR93KyaU23CxujHBxw60dye4rVYma2VIySc4q8XcWnnI6W//9mlJZzWmilaUs2tlOkwnuDuLHCepLKbM6S/TX3/b+fBz6dXGEIBszMbptp2abzv73tb6wTf9Cc5bl5T1q5hQpkPnU+bmKKDGYD237RRq2/mw/XSJvukKmKeymDKj2oxsXgzpeutuMZRXevLwYmhQxVCl89/Y085/KoYsFqOUJXlQou/FI5S8GJIj3xxJcrmR6eHPUllMKZ/1JaRMX+zJrbErfPe88Ze7bRtNRuVYor+5Ej0bwoZmzo2u9VnK2Kd0x+5PKBOqZYle6WLteaMvVSX6MUxlMaXoyZ0Y2MGRHZ2v7mjn7XJbd52j3Lhjnx5Ke7+hOwfHNppQmm/JprLBo1SA5tmWnx4czRHCnmvlg9IznKeynPJknwan1MsxE2C/CXDKfUA59rWu2FA6P0DJW5+lFH1Y1j5G6XU9cV+SlLmaQNvJbzVLKBPbc/4j23uYC/+lygylH0RPQV05/lxlKoxxKKkn9Rkla32eMl5Imf6wCY2d3rvlQ59xeSrLKRH4Ozj+IAFKBChBCUpQIkAJSlAiQAlKUIISAUpQghIBSlCCEpQIUIISlAhQghKUoESAEpSgRIASlKAEJQKUoAQlApSgBCUoEaAEJSgRoAQlKEGJACUoQQlKBChBCUoEKEEJSlAiQAlKUCJACUpQghIBSlCCEgFKUIISlAhQghKUCFCCEpSgRIASlKBEgBKUoAQlApSgBCUClKAEJSgRoAQlKBGgBCUoQYkAJShBCUoEKP9X8S8vsPSmH8Hh0gAAAABJRU5ErkJggg=="];
+var TV_FRAME = "data:image/png;base64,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";
+var TV_SPINE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANYAAAFBBAMAAAD52UxSAAAALVBMVEUAAAASEhI3NzdbW1uAgICkpKTIyMjt7e3t7e3IyMikpKSAgIBbW1s3NzcSEhK3pJNjAAAAD3RSTlMAkoN1ZldJOjQ3OTw+QENlEuwGAAAAoElEQVR42u3NUREAEBAFwDciyCKLLLLIIossWtz42C2w6WOufW4KtNRxuVwul8vlcrlcLpfL5XK5XC6Xy+VyuVwul8vlcrlcLpfL5XK5XC6Xy+VyuVwul8vlcrlcLpfL5XK5XC6Xy+VyuVwul8vlcrlcLpfL5XK5XC6Xy+VyuVwul8vlcrlcLpfL5XK5XC6Xy+VyuVwul8vlcrlcLtc/1wM77gXJtCyQHQAAAABJRU5ErkJggg==";
+
+// src/ui/videoclubTv.js
+var W2 = 960;
+var SIDE = 48;
+var H = 372;
+var SHELF_MAX2 = 10;
+var BOXES2 = 128;
+var FILL3 = { top: 0, left: 0, right: 0, bottom: 0 };
+var twin7 = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
+var pct2 = (v, total) => `${Math.min(100, Math.round(v / total * 1e6) / 1e4)}%`;
+var at2 = (x, y, w, h) => ({ left: pct2(x, W2), top: pct2(y, H), width: pct2(w, W2), height: pct2(h, H) });
+var img3 = (key, url, alt, aspect, extra) => ({ type: "Image", key, url, fit: "cover", ...aspect ? { aspect } : {}, alt, altEn: alt, ...extra });
+var label2 = (key, es, en, extra) => ({ type: "Text", key, style: "label", bold: true, maxLines: 1, ...twin7(es, en), ...extra });
+var cut2 = (s) => s.length > 80 ? s.slice(0, 79) + "\u2026" : s;
+var open = (key, go) => ({ ui: [{ focus: key }], go });
+var titleGo4 = (c) => ({ title: { ref: c.ref, kind: c.kind, id: c.id, title: c.title } });
+function about(data, c, latin = true) {
+  const l = lineOf(data, c);
+  const [kind, kindEn] = c.kind === "series" ? ["Serie", "Series"] : ["Pel\xEDcula", "Movie"];
+  const join = (...x) => x.filter(Boolean).join(" \xB7 ");
+  return {
+    focusData: { title: c.title, titleEn: c.title, subtitle: join(kind, c.genre || l.g, latin ? "Audio latino" : l.langs), subtitleEn: join(kindEn, c.genre || l.g, latin ? "Latin Spanish audio" : l.langsEn) },
+    tooltip: cut2(join(c.title, kind, c.year)),
+    tooltipEn: cut2(join(c.title, kindEn, c.year))
+  };
+}
+function box(key, c, info, size) {
+  const h = size.h ? { h: size.h } : {};
+  return { type: "Stack", key, radius: "medium", ...size.weight ? { weight: size.weight } : {}, onTap: open(key, titleGo4(c)), ...info, children: [
+    img3(key + "-i", c.poster, c.title, "2:3", { radius: "medium", ...h }),
+    img3(key + "-s", TV_SPINE, "", "2:3", h)
+  ] };
+}
+function bar2(c, anime) {
+  const items = [
+    ["search", "Buscar", "Search", open("tvVcNav-search", searchGo(c).go)],
+    ["home", "Inicio", "Home", "nav.home"],
+    ["movies", "Pel\xEDculas", "Movies", "nav.kind.m"],
+    ["series", "Series", "Series", "nav.kind.s"],
+    ...anime ? [["anime", "Anime", "Anime", { ui: [{ focus: anime }] }]] : [],
+    ["menu", "Men\xFA", "Menu", "nav.menu"]
+  ];
+  return { type: "Row", key: "tvVcNav", gap: 4, positioned: { top: 18, right: SIDE - 8 }, children: items.map(([id12, es, en, onTap]) => ({ type: "Stack", key: "tvVcNav-" + id12, radius: "medium", onTap, children: [
+    { type: "Row", key: `tvVcNav-${id12}-b`, padding: { x: 8, y: 8 }, children: [label2(`tvVcNav-${id12}-t`, es, en, id12 === "home" ? {} : { opacity: 0.7 })] },
+    ...id12 === "home" ? [{ type: "Row", key: "tvVcNavLine", background: "primary", positioned: { left: 8, right: 8, bottom: 2, height: 3 } }] : []
+  ] })) };
+}
+function sticker2(h, en) {
+  const art = VC_STICKERS[en ? h.stickerEn : h.sticker];
+  if (art) return img3("tvVcSticker", art, en ? h.stickerEn : h.sticker, "240:86", { positioned: at2(482, 46, 240, 86) });
+  return {
+    type: "Row",
+    key: "tvVcSticker",
+    background: "secondary",
+    radius: "medium",
+    padding: { x: 12, y: 8 },
+    positioned: { left: pct2(494, W2), top: pct2(58, H) },
+    children: [label2("tvVcStickerT", h.sticker, h.stickerEn)]
+  };
+}
+function entry(c, data, hero2, en, anime) {
+  const [first, ...rest] = hero2;
+  const lead = about(data, first.card);
+  const shown = [rest[0], first, ...rest.slice(1, 3)];
+  return { type: "Stack", key: "tvVcEntry", children: [
+    img3("tvVcEntryBox", VC_CLEAR, "", `${W2}:${H}`),
+    img3("tvVcNeon", TV_NEON, "Latino", "240:96", { positioned: at2(24, 0, 240, 96) }),
+    img3("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at2(50, 84, 330, 66) }),
+    // anchored by its foot: a title of two lines grows upwards
+    { type: "Column", key: "tvVcWords", gap: 4, positioned: { left: pct2(SIDE, W2), width: pct2(312, W2), bottom: pct2(H - 206, H) }, children: [
+      { type: "Text", key: "tvVcTitle", style: "h1", bold: true, maxLines: 2, focusSlot: "title", ...twin7(first.card.title, first.card.title) },
+      { type: "Text", key: "tvVcSub", style: "h5", color: "muted", maxLines: 1, focusSlot: "subtitle", ...twin7(lead.focusData.subtitle, lead.focusData.subtitleEn) }
+    ] },
+    {
+      type: "Row",
+      key: "tvVcWatch",
+      radius: "full",
+      background: "primary",
+      justify: "center",
+      crossAxisAlignment: "center",
+      positioned: at2(SIDE, 212, 154, 40),
+      autofocus: true,
+      onTap: open("tvVcWatch", watchAction(first.card).go),
+      focusData: lead.focusData,
+      children: [label2("tvVcWatchT", "\u25B6\uFE0E Ver en latino", "\u25B6\uFE0E Watch in Spanish")]
+    },
+    { type: "Stack", key: "tvVcDice", radius: "large", positioned: at2(SIDE, 274, 290, 66), onTap: { ui: [{ focus: "tvVcDice" }], event: "dice" }, focusData: lead.focusData, children: [
+      img3("tvVcDiceFrame", TV_FRAME, "", "290:66"),
+      { type: "Column", key: "tvVcDiceText", positioned: { left: pct2(62, 290), right: 8, top: pct2(12, 66) }, children: [
+        label2("tvVcDiceT", "\xBFNo sabes qu\xE9 ver?", "Not sure what to watch?"),
+        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin7("Que el del videoclub te escoja una", "Let the video store guy pick one") }
+      ] }
+    ] },
+    img3("tvVcWood", VC_WOOD16, "", null, { h: 32, positioned: at2(372, 340, W2 - 372, 32) }),
+    img3("tvVcGlow", VC_BOX_GLOW, "", "272:344", { positioned: at2(486, 57, 248, 314) }),
+    // a real Row (in a Stack placed by hand they count as one stop); weights 4 and 7 give the drawing's 108 and 186 dp
+    {
+      type: "Row",
+      key: "tvVcBoxes",
+      gap: 12,
+      crossAxisAlignment: "end",
+      positioned: { left: pct2(396, W2), width: pct2(549, W2), bottom: pct2(H - 340, H) },
+      children: shown.filter(Boolean).map((h) => box("tvVcHero-" + h.card.id, h.card, about(data, h.card), { weight: h === first ? 7 : 4 }))
+    },
+    ...first.sticker ? [sticker2(first, en)] : [],
+    bar2(c, anime)
+  ] };
+}
+var strip2 = (key, gap, cells, padding) => ({ type: "SingleChildScrollView", key: key + "-row", direction: "horizontal", children: [
+  { type: "Row", key: key + "-strip", gap, padding: { start: SIDE, ...padding }, children: cells }
+] });
+function shelf2(data, s, lang, latin) {
+  const art = VC_SIGNS[s.id], key = "tvVc-" + s.id;
+  const sign = art ? { type: "Row", key: key + "-sign", padding: { start: SIDE - 16 }, children: [img3(key + "-signArt", art[lang], lang ? s.titleEn : s.title, null, { w: 320, h: 48, fit: "contain" })] } : { type: "Text", key: key + "-sign", style: "h4", bold: true, padding: { top: 8, bottom: 8, start: SIDE }, ...twin7(s.title, s.titleEn) };
+  const cells = s.items.map((it, i) => {
+    const b = box(`${key}-${it.id}`, it, about(data, it, latin), { h: 160 });
+    if (!s.numbered || !VC_NUMBERS[i]) return b;
+    return { type: "Stack", key: b.key + "-c", children: [
+      { type: "Column", key: b.key + "-p", padding: { top: 8, end: 8 }, children: [b] },
+      img3(b.key + "-n", VC_NUMBERS[i], String(i + 1), "1:1", { positioned: { top: 0, right: 0, width: 32, height: 32 } })
+    ] };
+  });
+  return [sign, strip2(key, s.numbered ? 0 : 8, cells, { end: SIDE }), img3(key + "-wood", VC_WOOD16, "", null, { h: 32 })];
+}
+var moods = () => [
+  { type: "Text", key: "tvVcMoodsT", style: "h4", bold: true, padding: { top: 8, bottom: 8, start: SIDE }, ...twin7("\xBFQu\xE9 te provoca?", "What are you in the mood for?") },
+  strip2("tvVcMood", 8, moodTiles().map((m) => {
+    const key = "tvVcMood-" + m.ref.split(":")[1];
+    return {
+      type: "Row",
+      key,
+      w: 160,
+      h: 80,
+      radius: "medium",
+      background: "surfaceVariant",
+      justify: "center",
+      crossAxisAlignment: "center",
+      onTap: open(key, { browse: { ref: m.ref, title: m.label, titleEn: m.labelEn } }),
+      children: [label2(key + "-t", m.label, m.labelEn)]
+    };
+  }), { end: SIDE })
+];
+function videoclubTvView(ctx, vc, data, { ask = false } = {}) {
+  const c = caps(ctx);
+  const state = ctx && ctx.state || {};
+  const lang = ctx && ctx.lang === "en" ? 1 : 0;
+  const mine = new Set(vc.shelves.map((s) => s.id));
+  const shelves = shelvesOf(vc, data, { max: SHELF_MAX2, boxes: BOXES2 });
+  const anime = shelves.find((s) => s.id === "anime");
+  const failed = !data && state.homeFailed === true;
+  const view = { type: "SingleChildScrollView", key: "tvVcHome", gap: 0, positioned: FILL3, children: [
+    entry(c, data, vc.hero, lang === 1, anime ? `tvVc-anime-${anime.items[0].id}` : null),
+    ...shelves.flatMap((s) => shelf2(data, s, lang, mine.has(s.id))),
+    ...data ? moods() : [],
+    ...failed ? [{
+      type: "MaterialBanner",
+      key: "loadFailed",
+      role: "error",
+      text: "No pudimos cargar el cat\xE1logo.",
+      textEn: "We could not load the catalog.",
+      action: { label: "Reintentar", labelEn: "Retry", onTap: "homeRetry" }
+    }] : [],
+    { type: "Spacer", key: "tvVcEnd", h: 24 }
+  ] };
+  return { type: "Scaffold", ...c.immersive ? { immersive: true } : {}, ...sectionRoot(state, "home", !data && !failed || ask), body: { type: "Stack", key: "cine", children: [
+    img3("tvVcWall", TV_WALL, "", "16:9", { positioned: FILL3 }),
+    img3("tvVcLamps", TV_LAMPS, "", "16:9", { positioned: FILL3 }),
+    view
+  ] } };
+}
+
 // src/ui/tv.js
 var INFO_H = 240;
 var NAV_CLEAR = 64;
 var POSTER_H = 160;
-var FILL3 = { top: 0, left: 0, right: 0, bottom: 0 };
+var FILL4 = { top: 0, left: 0, right: 0, bottom: 0 };
 function focusDataOf(data, card2, withLogo = false) {
   const l = lineOf(data, card2);
   return {
@@ -4844,6 +5023,10 @@ function focusDataOf(data, card2, withLogo = false) {
   };
 }
 function tvHomeView(ctx, data, { section: section2 = "home", kind } = {}) {
+  const inicio = section2 === "home";
+  const vc = inicio ? readVideoclub() : null;
+  const ask = inicio && askVideoclub(ctx);
+  if (vc) return videoclubTvView(ctx, vc, data, { ask });
   if (!data) return homeView(ctx, data, { section: section2, kind });
   const c = caps(ctx);
   const fd = c.focusDetails;
@@ -4865,8 +5048,8 @@ function tvHomeView(ctx, data, { section: section2 = "home", kind } = {}) {
   const slot = (name12) => fd ? { focusSlot: name12 } : {};
   const backdrop = lead && (lead.backdrop || (fd ? firstBackdrop || (slides.find((s) => s.backdrop) || {}).backdrop : "")) || "";
   const back = [
-    ...lead && backdrop ? [{ type: "Image", key: "tvBackdrop", url: backdrop, fit: "cover", alt: lead.title, altEn: lead.title, positioned: FILL3, ...slot("backdrop") }] : [],
-    { type: "Image", key: "tvScrimRight", url: scrimRight(), fit: "cover", alt: "", altEn: "", positioned: FILL3 },
+    ...lead && backdrop ? [{ type: "Image", key: "tvBackdrop", url: backdrop, fit: "cover", alt: lead.title, altEn: lead.title, positioned: FILL4, ...slot("backdrop") }] : [],
+    { type: "Image", key: "tvScrimRight", url: scrimRight(), fit: "cover", alt: "", altEn: "", positioned: FILL4 },
     { type: "Image", key: "tvScrimDown", url: scrimDown(), fit: "cover", h: 320, alt: "", altEn: "", positioned: { left: 0, right: 0, bottom: 0, height: 320 } }
   ];
   const info = { type: "Column", key: "tvHead", padding: { top: 0, bottom: 0, start: side, end: 0 }, positioned: { top: 0, left: 0, right: 0, height: INFO_H }, children: [
@@ -4888,12 +5071,12 @@ function tvHomeView(ctx, data, { section: section2 = "home", kind } = {}) {
     positioned: { top: INFO_H, left: 0, right: 0, bottom: 0 },
     children: rows3
   };
-  return shell(ctx, { section: section2, body: [info, list13], back, root: sectionRoot(ctx && ctx.state, section2), inset: false });
+  return shell(ctx, { section: section2, body: [info, list13], back, root: sectionRoot(ctx && ctx.state, section2, ask), inset: false });
 }
 
 // src/ui/section.js
 var KIND = { "kind.m": ["m", "movie"], "kind.s": ["s", "series"] };
-var twin7 = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
+var twin8 = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
 function sectionData(data, key) {
   if (!data || !Array.isArray(data.rows)) return null;
   if (key === "home") return data;
@@ -4903,8 +5086,8 @@ function sectionData(data, key) {
   return { ...data, rows: [...seen, ...data[k[0]].rows], fresh: data[k[0]].fresh, ...k[0] === "s" ? { noMoods: true } : {} };
 }
 var emptyView = (ctx, section2) => shell(ctx, { section: section2, root: sectionRoot(ctx && ctx.state, section2), body: { type: "Column", key: "sectionEmpty", flex: 1, mainAxisAlignment: "center", crossAxisAlignment: "center", padding: 24, gap: 8, children: [
-  { type: "Text", key: "sectionEmptyText", style: "h5", textAlign: "center", ...twin7("Todav\xEDa no hay t\xEDtulos aqu\xED.", "No titles here yet.") },
-  { type: "Text", key: "sectionEmptyHint", style: "caption", color: "muted", textAlign: "center", ...twin7("Vuelve en un rato o toca Recargar.", "Come back later or tap Reload.") }
+  { type: "Text", key: "sectionEmptyText", style: "h5", textAlign: "center", ...twin8("Todav\xEDa no hay t\xEDtulos aqu\xED.", "No titles here yet.") },
+  { type: "Text", key: "sectionEmptyHint", style: "caption", color: "muted", textAlign: "center", ...twin8("Vuelve en un rato o toca Recargar.", "Come back later or tap Reload.") }
 ] } });
 function sectionView(ctx, data, key) {
   const d = sectionData(data, key);
@@ -4919,9 +5102,9 @@ function seenView(ctx, data) {
   const row = data && Array.isArray(data.rows) ? data.rows.find((r) => r.id === "sec.seen") || data.rows.find((r) => r.id === "seen") : null;
   const items = row ? row.items : [];
   const tv = ctx && ctx.device === "tv";
-  const heading2 = { type: "Text", key: "seenTitle", style: "h4", bold: true, ...twin7("Seguir viendo", "Continue watching") };
+  const heading2 = { type: "Text", key: "seenTitle", style: "h4", bold: true, ...twin8("Seguir viendo", "Continue watching") };
   const side = { top: 0, bottom: 0, start: sp(16 + c.insets.left), end: sp(16 + c.insets.right) };
-  const content = !data ? [{ type: "Skeleton", key: "seenSkeleton", shape: "block", height: 160 }] : !items.length ? [{ type: "Text", key: "seenEmpty", color: "muted", ...twin7("A\xFAn no has visto nada. Lo que reproduzcas aparece aqu\xED.", "You have not watched anything yet. What you play shows up here.") }] : [{ type: "titleGrid", key: "seenGrid", items, columns: tv ? 6 : 3, flex: 1, done: true }];
+  const content = !data ? [{ type: "Skeleton", key: "seenSkeleton", shape: "block", height: 160 }] : !items.length ? [{ type: "Text", key: "seenEmpty", color: "muted", ...twin8("A\xFAn no has visto nada. Lo que reproduzcas aparece aqu\xED.", "You have not watched anything yet. What you play shows up here.") }] : [{ type: "titleGrid", key: "seenGrid", items, columns: tv ? 6 : 3, flex: 1, done: true }];
   const body = { type: "Column", key: "seenPage", flex: 1, gap: 12, padding: side, children: [heading2, ...content] };
   return shell(ctx, { section: "seen", body, root: sectionRoot(state, "seen", !data && state.homeFailed !== true) });
 }
@@ -5038,14 +5221,14 @@ function readHome() {
   }
   return memo2;
 }
-function pack(data, cut3 = 0) {
+function pack(data, cut4 = 0) {
   const c = {};
-  const rows3 = (l) => l.filter((r, i) => r.id !== "seen" && (!cut3 || r.id === "top10" || i < cut3)).map(({ items, ...rest }) => {
+  const rows3 = (l) => l.filter((r, i) => r.id !== "seen" && (!cut4 || r.id === "top10" || i < cut4)).map(({ items, ...rest }) => {
     for (const x of items) c[x.id] = x;
     return { ...rest, ids: items.map((x) => x.id) };
   });
   const home2 = rows3(data.rows), m = rows3(data.m.rows), s = rows3(data.s.rows);
-  return { at: data.at, ...cut3 ? { partial: true } : {}, genre: data.genre, lang: data.lang, logo: data.logo, c, home: home2, m, s };
+  return { at: data.at, ...cut4 ? { partial: true } : {}, genre: data.genre, lang: data.lang, logo: data.logo, c, home: home2, m, s };
 }
 function unpack(o) {
   if (!o || !o.c || !Array.isArray(o.home) || !Array.isArray(o.m) || !Array.isArray(o.s)) return null;
@@ -5260,8 +5443,8 @@ function episodeOf(ctx) {
 }
 function titleTmdbId(ctx) {
   if (!ctx) return null;
-  const at2 = episodeOf(ctx);
-  if (at2) return at2.id;
+  const at3 = episodeOf(ctx);
+  if (at3) return at3.id;
   return ctx.ids && ctx.ids.tmdb || null;
 }
 
@@ -5271,8 +5454,8 @@ var NETWORK_KEY = { wifi: "netWifi", ethernet: "netEthernet", cellular: "netCell
 var text = (p) => ({ type: "text", text: p.es, textEn: p.en });
 var LABEL_MAX = 200;
 var isNum = (n) => typeof n === "number" && Number.isFinite(n);
-function fromLabel(label3) {
-  const parts2 = typeof label3 === "string" ? label3.split(" \xB7 ") : [];
+function fromLabel(label4) {
+  const parts2 = typeof label4 === "string" ? label4.split(" \xB7 ") : [];
   if (parts2.length < 2 || parts2.length > 3) return {};
   const lang = LANGS.find((id12) => t(id12, { lang: "es" }) === parts2[0] || t(id12, { lang: "en" }) === parts2[0]);
   if (!lang) return {};
@@ -5317,7 +5500,7 @@ function copyTab(kino2, ctx) {
 
 // src/panel/summary.js
 var MAX_OVERVIEW = 150;
-var cut2 = (s) => s.length <= MAX_OVERVIEW ? s : s.slice(0, MAX_OVERVIEW - 1).trimEnd() + "\u2026";
+var cut3 = (s) => s.length <= MAX_OVERVIEW ? s : s.slice(0, MAX_OVERVIEW - 1).trimEnd() + "\u2026";
 var text2 = (p) => ({ type: "text", text: p.es, textEn: p.en });
 async function summaryTab(kino2, ctx, { untilMs } = {}) {
   const id12 = titleTmdbId(ctx);
@@ -5329,7 +5512,7 @@ async function summaryTab(kino2, ctx, { untilMs } = {}) {
   if (s.rating != null) head.push(both("sumRating", { v: s.rating }));
   if (s.genres.length) head.push({ es: s.genres.join(", "), en: s.genres.join(", ") });
   if (head.length) col.push(text2({ es: head.map((h) => h.es).join(" \xB7 "), en: head.map((h) => h.en).join(" \xB7 ") }));
-  if (s.overview) col.push({ type: "text", text: cut2(s.overview) });
+  if (s.overview) col.push({ type: "text", text: cut3(s.overview) });
   if (s.cast.length) col.push(text2(both("sumCast", { v: s.cast.join(", ") })));
   if (!col.length) return null;
   return { elements: col };
@@ -5349,9 +5532,9 @@ async function availTab(kino2, ctx, { untilMs } = {}) {
   const tmdbId = titleTmdbId(ctx);
   if (!tmdbId) return { elements: [status(both("availNoTmdb"))] };
   const isMovie = ctx.kind === "movie";
-  const at2 = episodeOf(ctx);
-  const season = at2 ? at2.season : ctx.season ?? null;
-  const episode = at2 ? at2.episode : ctx.episode ?? null;
+  const at3 = episodeOf(ctx);
+  const season = at3 ? at3.season : ctx.season ?? null;
+  const episode = at3 ? at3.episode : ctx.episode ?? null;
   const end = Math.min(untilMs ?? Infinity, Date.now() + BUDGET_MS);
   const settings = readSettings(kino2);
   const enabled = normalizeSettings({ enabled: settings.enabled }).enabled;
@@ -5405,7 +5588,7 @@ var PANEL_QUALITIES = QUALITIES.filter((q) => q !== "2160p");
 var SIMPLE_KEYS = ["preferred", "maxQuality"];
 var serverIds2 = () => Object.keys(SERVER_LABEL);
 var allKeys = () => [...SIMPLE_KEYS, ...serverIds2().map((s) => AVOID + s)];
-var label2 = (m) => ({ label: m.es, labelEn: m.en });
+var label3 = (m) => ({ label: m.es, labelEn: m.en });
 var bool2 = (v) => v === true || v === "true";
 function qualityLabel(q) {
   if (q === "auto") return both("qAuto");
@@ -5430,28 +5613,28 @@ function prefsTab(kino2, ctx) {
       key: "preferred",
       scope: "plugin",
       autoSave: true,
-      ...label2(both("prefPreferred")),
+      ...label3(both("prefPreferred")),
       value: LANGS.includes(panelValues.preferred) ? panelValues.preferred : current.preferred,
-      options: LANGS.map((l) => ({ value: l, ...label2(both(LANG_KEY[l])) }))
+      options: LANGS.map((l) => ({ value: l, ...label3(both(LANG_KEY[l])) }))
     },
     {
       type: "select",
       key: "maxQuality",
       scope: "plugin",
       autoSave: true,
-      ...label2(both("prefMaxQuality")),
+      ...label3(both("prefMaxQuality")),
       value: PANEL_QUALITIES.includes(panelValues.maxQuality) ? panelValues.maxQuality : current.maxQuality,
-      options: PANEL_QUALITIES.map((q) => ({ value: q, ...label2(qualityLabel(q)) }))
+      options: PANEL_QUALITIES.map((q) => ({ value: q, ...label3(qualityLabel(q)) }))
     }
   ];
   const hint = both("prefAvoidHint");
   for (const id12 of serverIds2()) {
     const key = AVOID + id12;
     const on = key in panelValues ? bool2(panelValues[key]) : current.avoid.includes(id12);
-    elements.push({ type: "toggle", key, scope: "plugin", autoSave: true, value: on, ...label2(both("prefAvoid", { v: SERVER_LABEL[id12] })), hint: hint.es, hintEn: hint.en });
+    elements.push({ type: "toggle", key, scope: "plugin", autoSave: true, value: on, ...label3(both("prefAvoid", { v: SERVER_LABEL[id12] })), hint: hint.es, hintEn: hint.en });
   }
   const confirm = both("prefResetConfirm");
-  elements.push({ type: "button", key: "reset", ...label2(both("prefReset")), confirm: confirm.es, confirmEn: confirm.en });
+  elements.push({ type: "button", key: "reset", ...label3(both("prefReset")), confirm: confirm.es, confirmEn: confirm.en });
   const note = both("prefApplies");
   elements.push({ type: "status", text: note.es, textEn: note.en });
   return { elements };
@@ -5526,17 +5709,17 @@ var tailOf = (ep) => {
   const mins = Number.isFinite(ep.runtime) && ep.runtime > 0 ? ` \xB7 ${Math.round(ep.runtime)} min` : "";
   return name12 + mins;
 };
-async function nextEpisode(kino2, at2, untilMs) {
-  const eps = await seasonEpisodes(kino2, at2.id, at2.season, untilMs);
+async function nextEpisode(kino2, at3, untilMs) {
+  const eps = await seasonEpisodes(kino2, at3.id, at3.season, untilMs);
   if (!eps) return null;
-  const same = eps.find((e) => e.episode_number === at2.episode + 1);
-  if (same) return { season: at2.season, ep: same, nextSeason: false };
+  const same = eps.find((e) => e.episode_number === at3.episode + 1);
+  if (same) return { season: at3.season, ep: same, nextSeason: false };
   try {
-    const more = await seasonEpisodes(kino2, at2.id, at2.season + 1, untilMs);
+    const more = await seasonEpisodes(kino2, at3.id, at3.season + 1, untilMs);
     const first = more && more.filter((e) => e.episode_number >= 1).sort((a, b) => a.episode_number - b.episode_number)[0];
-    return first ? { season: at2.season + 1, ep: first, nextSeason: true } : { end: at2.season };
+    return first ? { season: at3.season + 1, ep: first, nextSeason: true } : { end: at3.season };
   } catch (e) {
-    return e && e.code === "not_found" ? { end: at2.season } : null;
+    return e && e.code === "not_found" ? { end: at3.season } : null;
   }
 }
 function lookup(kino2, id12, season, episode, untilMs) {
@@ -5570,12 +5753,12 @@ async function nextStrip(kino2, ctx, { untilMs = Date.now() + 6e3, probeMs = PRO
       why(kino2, "no_tmdb");
       return [];
     }
-    const at2 = episodeOf(ctx);
-    if (!at2) {
+    const at3 = episodeOf(ctx);
+    if (!at3) {
       why(kino2, "no_position");
       return [];
     }
-    const next = await nextEpisode(kino2, at2, untilMs);
+    const next = await nextEpisode(kino2, at3, untilMs);
     if (!next) {
       why(kino2, "no_season_data");
       return [];
@@ -5583,7 +5766,7 @@ async function nextStrip(kino2, ctx, { untilMs = Date.now() + 6e3, probeMs = PRO
     if (next.end) return [line(both("nextEnd", { s: next.end }))];
     const num = next.ep.episode_number;
     const head = line(both(next.nextSeason ? "nextSeason" : "nextEp", { s: next.season, e: num, tail: tailOf(next.ep) }));
-    const r = await within(kino2, lookup(kino2, at2.id, next.season, num, untilMs), Math.max(0, Math.min(probeMs, untilMs - Date.now())), null);
+    const r = await within(kino2, lookup(kino2, at3.id, next.season, num, untilMs), Math.max(0, Math.min(probeMs, untilMs - Date.now())), null);
     if (r.late) return [head, line(both("nextChecking"))];
     if (r.e || !r.v) {
       why(kino2, "lookup_" + (r.e && r.e.code || "failed"));
@@ -5625,8 +5808,8 @@ function failTab(kino2, ctx) {
   elements.push(text4(both("failTips")));
   elements.push(text4(both("failHowTo")));
   const confirm = both("failReportConfirm");
-  const label3 = both("failReport");
-  elements.push({ type: "button", key: "report", label: label3.es, labelEn: label3.en, confirm: confirm.es, confirmEn: confirm.en });
+  const label4 = both("failReport");
+  elements.push({ type: "button", key: "report", label: label4.es, labelEn: label4.en, confirm: confirm.es, confirmEn: confirm.en });
   return { elements };
 }
 function failAction(kino2, ev, ctx) {
@@ -5666,7 +5849,7 @@ async function panel(ctx) {
   reconcile(kino2, ctx);
   const available = TABS3.filter((x) => x.when(kino2, ctx));
   const active = available.find((x) => x.id === ctx.tab) || available.find((x) => x.id === DEFAULT_TAB);
-  const strip2 = nextStrip(kino2, ctx, { untilMs: Math.min(dl.end, Date.now() + 6e3) }).catch(() => []);
+  const strip3 = nextStrip(kino2, ctx, { untilMs: Math.min(dl.end, Date.now() + 6e3) }).catch(() => []);
   let body = null;
   try {
     if (active.load) body = await active.load(kino2, ctx, dl);
@@ -5687,7 +5870,7 @@ async function panel(ctx) {
     presentation: ctx.device === "tv" ? "panel" : "modal",
     tabs: available.map((x) => ({ id: x.id, label: t(x.label, { lang: "es" }), labelEn: t(x.label, { lang: "en" }) })),
     tab: active.id,
-    elements: [...await strip2, ...body.elements]
+    elements: [...await strip3, ...body.elements]
   };
   if (active.id === "copy" && body.refreshMs) out.refreshMs = body.refreshMs;
   return out;
@@ -6054,7 +6237,7 @@ async function screenEvent(ev) {
       case HOME_TICK: {
         let extra = null;
         const w = {};
-        if (e.device !== "tv" && (state.homeForce === true || !state.vcTried && videoclubStale())) {
+        if (state.homeForce === true || !state.vcTried && videoclubStale()) {
           extra = ensureVideoclub(limits.loadMs);
           w.vcTried = true;
           if (!state.homeLoad && readHome() && !homeStale()) {

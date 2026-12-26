@@ -132,14 +132,14 @@ function shelf(c, s, lang) {
 }
 
 /** The file's shelves with the history first and, at the end, the home's rows none of them is. */
-function shelvesOf(vc, data) {
+export function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const rows = data ? data.rows : [];
   const have = new Set(vc.shelves.map((s) => s.id));
   const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, items: r.items.filter((x) => x.poster) });
   const seen = rows.filter((r) => r.id === "seen").map(own);
   const left = rows.filter((r) => r.id !== "seen" && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
-  const per = Math.min(SHELF_MAX, Math.floor(BOXES / all.length));
+  const per = Math.min(max, Math.floor(boxes / all.length));
   return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
 }
 

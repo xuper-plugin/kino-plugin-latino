@@ -13,8 +13,8 @@ export const PIN_YES = "pinYes";
 export const PIN_NO = "pinNo";
 /** Once, on a phone: invite the person to pin Latino to Android's home screen. */
 const pinned = () => { try { return !!globalThis.kino.storage.get("pin1"); } catch { return true; } };
-/** Whether videoclub.json (the phone's Inicio) is still to be asked for on this screen: once, when the copy is old or missing. */
-export const askVideoclub = (ctx) => { const s = (ctx && ctx.state) || {}; return !(ctx && ctx.device === "tv") && !s.vcTried && !s.homeFailed && videoclubStale(); };
+/** Whether videoclub.json (Inicio) is still to be asked for on this screen: once, when the copy is old or missing. */
+export const askVideoclub = (ctx) => { const s = (ctx && ctx.state) || {}; return !s.vcTried && !s.homeFailed && videoclubStale(); };
 const LOAD_MS = 1000; // Kino's shortest timer
 
 const gen = (state) => { const n = Math.trunc(Number(state && state.homeGen)); return Number.isFinite(n) && n > 0 ? n : 0; };
