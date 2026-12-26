@@ -202,6 +202,6 @@ test("the hero also takes this year's most watched, under their own sticker", as
   const d = await build({ tmdb: { find: async () => null, trending: async () => [e], details: async () => ({ popularity: 1 }) },
     search: async (q) => (q === "La Odisea" ? [item(1700, "movie", { title: "La Odisea", year: "2026", ids: { tmdb: 77 } })] : []) });
   const h = d.hero.find((x) => x.card.id === "lm-1700");
-  assert.equal(h && h.sticker, "LA MÁS PEDIDA");
-  assert.equal(h.stickerEn, "MOST WANTED");
+  assert.equal(h && h.sticker, "LA MÁS VISTA");
+  assert.equal(h.stickerEn, "MOST WATCHED");
 });

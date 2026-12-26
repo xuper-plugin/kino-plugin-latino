@@ -365,7 +365,7 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
   const must = new Set([...of("series", 1), ...of("movie", 2)]);
   let room = MAX_HERO - must.size;
   const stars = ranked.filter((c) => must.has(c) || room-- > 0);
-  const hero = stars.map((c) => ({ card: picture(c, "w780", "w1280"), ...(!arrivedOn(c) && wanted.includes(c) ? { sticker: "LA MÁS PEDIDA", stickerEn: "MOST WANTED" } : stickerOf(arrivedOn(c), today)) }));
+  const hero = stars.map((c) => ({ card: picture(c, "w780", "w1280"), ...(!arrivedOn(c) && wanted.includes(c) ? { sticker: "LA MÁS VISTA", stickerEn: "MOST WATCHED" } : stickerOf(arrivedOn(c), today)) }));
 
   const japanese = [];
   if (tmdb) {
@@ -405,7 +405,7 @@ export async function buildVideoclub({ now, snapshots, previous = null, search, 
   // What people watch, then the Top 10s' (Inicio's first), the newer ones first.
   const top = rowItems("top10").map(inLatino).filter(Boolean);
   const newer = (c) => Number(c.year) >= TOP_SINCE;
-  await shelf("alquiladas", "Las más alquiladas", "Most rented",
+  await shelf("alquiladas", "Las más vistas", "Most watched",
     unique([...watched, ...top.filter(newer), ...top.filter((c) => !newer(c))]).slice(0, TRENDING), { order: null, numbered: true });
   await list("doblajes", "Doblajes que no se olvidan", "Unforgettable dubs");
   await shelf("llegadas", "Recién llegadas en latino", "Just arrived in Latin Spanish", arrivals.filter((c) => !keysOf(c).some((k) => taken.has(k))),
