@@ -69,8 +69,9 @@ test("the welcome is valid for Kino, with nothing dropped, in every device shape
     const said = all.flatMap((n) => [n.text, n.textEn, n.alt, n.altEn, n.labelText, n.labelTextEn]).filter(Boolean).join(" ");
     assert.doesNotMatch(said, /cuota|alquil|cobr|\bpag[ao]|suscri|\brent|\bfee\b|\bpay|subscri/i);
     assert.match(said, /voluntario, desde 1 dólar.*|voluntary, from 1 dollar/);
-    assert.match(said, /Entrada: gratis/);
-    assert.match(said, /Entry: free/);
+    const side = shape.device !== "tv" && shape.size && shape.size.heightClass === "compact"; // a phone on its side draws no card
+    if (!side) assert.match(said, /Entrada: gratis/);
+    if (!side) assert.match(said, /Entry: free/);
     assert.equal(!!tree.immersive, !!shape.caps, name);
     assert.equal(!!tree.appBar, !tv && !shape.caps, name);
   }

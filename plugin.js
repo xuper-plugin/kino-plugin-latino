@@ -5417,14 +5417,16 @@ function phone(ctx, c, lang) {
     img4("pwWall", VC_WALL, "426:952", "", { positioned: FILL5 }),
     img4("pwRed", VC_GLOW, "426:420", "", { positioned: { top: 0, left: 0, right: 0 } }),
     { type: "Column", key: "pwPage", positioned: FILL5, crossAxisAlignment: "stretch", children: [
-      { type: "SingleChildScrollView", key: "paywall", flex: 1, gap: 0, children: [{ type: "Column", key: "pwCol", crossAxisAlignment: "center", children: [
+      { type: "SingleChildScrollView", key: "paywall", flex: 1, gap: 0, children: [{ type: "Column", key: "pwCol", fill: true, crossAxisAlignment: "center", children: [
+        // fill: without it the column is as wide as its child and centres nothing
         { type: "Spacer", key: "pwTop", h: snap(c.insets.top + 16) },
-        { type: "Column", key: "pwScene", ...PHONE2, crossAxisAlignment: "center", children: [
+        // a phone on its side has no room for the scene over the buttons: the words alone
+        ...low ? [] : [{ type: "Column", key: "pwScene", ...PHONE2, crossAxisAlignment: "center", children: [
           img4("pwNeon", VC_NEON[lang], "426:105", "Latino"),
           { type: "Spacer", key: "pwGap", h: 16 },
-          card2(lang, low ? { maxWidthFraction: 0.6, alignSelf: "center" } : {}),
+          card2(lang),
           img4("pwWood", VC_WOOD20, null, "", { h: 64 })
-        ] },
+        ] }],
         words("pwWords", 0, 16, [
           text("pwTitle", "title", "h2", { bold: true, textAlign: "center" }),
           text("pwBody", "body", "p", { textAlign: "center" })
