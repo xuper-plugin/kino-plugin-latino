@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0
+
+- New Home, "El videoclub del barrio", on the phone and on the TV: the neon sign, the counter with the most watched, wooden shelves (Las más vistas, Doblajes que no se olvidan, horror, kids, anime, the 90s, Korea...) and a dice that picks one for you. Its titles come from home/videoclub.json, written every 6 hours; without it, the Home as before
+- On the TV the focus opens on "Ver en latino", keeps the column going up and down and comes back to the title that was opened; no floating Telegram button there
+- The welcome is a membership card; on the TV with bigger QR codes. Coming in is free, as always
+- One line to pin Latino to the phone's home screen; on a Kino that knows it, the Home stays upright on a phone
+
 ## 2.8.0
 
 - Telegram (std 1.12.0), behind the owner's remote switch: a welcome picture once per device (TV: QR; phone: tap or Join) and a Telegram floating button on the home

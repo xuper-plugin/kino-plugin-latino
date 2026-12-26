@@ -1,7 +1,7 @@
 {
   "id": "latino",
   "name": "Latino",
-  "version": "2.8.1",
+  "version": "2.9.0",
   "apiVersion": 31,
   "recommends": [
     "xuper-plugin/kino-plugin-kino-resolver"
@@ -332,6 +332,7 @@
   ],
   "liveStreamHosts": "any",
   "screen": {
+    "orientation": "portrait",
     "label": "Latino",
     "labelEn": "Latino",
     "icon": "movie",
@@ -388,7 +389,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "2eb53a2f084f222682ca704c44d36ae0aeb6e869f60f02d1b4a2322af90236a768988950b6a2c314b0b7191d32bb10df2feb5184396025051156e4c3a7448c0b"
+    "value": "0e34c7de69a4aa5f7a1e80e7dc092dfb15be55c6c8ea78dbbfd54e5e6714e8787daa62a4e97d28ce02285a1b01e83a79ec7e09891c3d7fdcd7b433d6e978cd02"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver",
