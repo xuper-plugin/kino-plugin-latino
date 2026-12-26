@@ -153,12 +153,17 @@ export function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
   const lang = ctx && ctx.lang === "en" ? 1 : 0;
   const padded = (key, children) => ({ type: "Column", key, gap: 16, crossAxisAlignment: "stretch",
     padding: { top: 16, bottom: 16, start: sp(16 + c.insets.left), end: sp(16 + c.insets.right) }, children });
+  // a list places no item across itself: on a big screen a Column does it for the two that stay a phone wide
+  const wide = c.immersive && ctx.size && ctx.size.widthClass !== "compact";
+  const centred = ({ alignSelf, ...node }) => (wide ? { type: "Column", key: node.key + "Row", fill: true, children: [{ alignSelf, ...node }] } : node);
   return [
     img("vcWall", VC_WALL, "", "426:952", { positioned: FILL }),
     img("vcRed", VC_GLOW, "", "426:420", { positioned: { top: 0, left: 0, right: 0 } }),
-    { type: "SingleChildScrollView", key: "home-scroll", positioned: FILL, gap: 4, children: [
-      neon(c, lang),
-      counter(vc.hero, lang === 1),
+    // a list: Kino draws only what shows. It loads four pictures at a time, first come first served: with every shelf drawn at once
+    // the counter waited behind a hundred posters.
+    { type: "ListView", key: "home-scroll", positioned: FILL, gap: 4, items: [
+      centred(neon(c, lang)),
+      centred(counter(vc.hero, lang === 1)),
       ...(pin || tail.length ? [padded("vcNotes", [...(pin ? [pinRow()] : []), ...tail])] : []),
       padded("vcDiceBox", [dice()]),
       ...shelvesOf(vc, data).map((s) => shelf(c, s, lang)),

@@ -74,7 +74,7 @@ test("loading: the copy is under 80 KB, read back without network, stale after 3
 test("the screen: the order, within the limits with everything full, in every device shape", async () => {
   await load();
   const t = home();
-  assert.deepEqual(find(t, "home-scroll").children.map((n) => n.key), ["vcNeon", "vcHero", "vcNotes", "vcDiceBox",
+  assert.deepEqual(find(t, "home-scroll").items.map((n) => n.key), ["vcNeon", "vcHero", "vcNotes", "vcDiceBox",
     "vcShelf-seen", ...IDS.map((id) => "vcShelf-" + id), "homeRows", "homeEnd"]);
   assert.ok(!find(t, "menuPill") && !find(t, "refreshButton"));
   assert.equal(find(t, "menuButton").onPressed, "nav.menu");
@@ -123,7 +123,7 @@ test("shelves: discs on the numbered one, the history as one more, the home's ro
   assert.equal(nodes(find(t, "vc-alquiladas-row")).filter((n) => n.key.endsWith("-n")).length, 10);
   assert.ok(!nodes(find(t, "vc-doblajes-row")).some((n) => n.key.endsWith("-n")));
   // of full()'s rows: top10, lm-movies are shelves here; lm-series is "llegadas" too; acción has no "palomitas" shelf
-  assert.deepEqual(find(t, "home-scroll").children.map((n) => n.key).filter((k) => k.startsWith("vcShelf-")),
+  assert.deepEqual(find(t, "home-scroll").items.map((n) => n.key).filter((k) => k.startsWith("vcShelf-")),
     ["seen", "alquiladas", "doblajes", "llegadas", "terror", "ninos", "g-accion-movie"].map((id) => "vcShelf-" + id));
   assert.equal(find(t, "vcSign-seen").url, VC_SIGNS.seen[0]);
   assert.ok(!find(home(ctx("phone", ON), full({ rows: [] })), "vcShelf-seen"));
