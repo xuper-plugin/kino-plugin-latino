@@ -10,12 +10,14 @@ const many = (from, n, kind) => Array.from({ length: n }, (_, i) => item(from + 
 const row = (id, items) => ({ id, title: id, items });
 const snapshots = () => ({
   inicio: { rows: [row("top10", many(1, 10)), row("lm-movies", many(100, 8)), row("lm-series", many(200, 8, "series")),
-    row("hs-latest", [item(900, "movie", { badges: undefined })]), row("g-kids-tv", many(300, 8, "series"))] },
+    row("hs-latest", [hs(900)]), row("g-kids-tv", many(300, 8, "series"))] },
   peliculas: { rows: [row("g-terror-movie", many(400, 8)), row("g-comedia-movie", many(500, 8)), row("g-accion-movie", many(600, 8))] },
   series: { rows: [row("g-drama-tv", many(700, 8, "series"))] },
 });
 const none = async () => [];
-const build = (opts = {}) => buildVideoclub({ now: NOW, snapshots: snapshots(), search: none, genrePage: none, ...opts });
+const build = (opts = {}) => buildVideoclub({ now: NOW, snapshots: snapshots(), search: none, genrePage: none,
+  hsFind: async () => null, hsLatino: async () => false, ...opts });
+const hs = (n, kind = "movie", extra = {}) => item(n, kind, { id: "hs-" + n, ref: `hs:${n}:${kind === "series" ? "tv" : "movie"}:t-${n}:2026`, badges: undefined, ...extra });
 
 test("writes the hero and the shelves in order, only Latino cards with an https poster", async () => {
   const d = await build();
@@ -66,7 +68,59 @@ test("a hit counts only when it is the same title", () => {
   assert.ok(!isSame({ ...e, tmdb: 603 }, { title: "Matrix", kind: "movie", year: "1999", ids: { tmdb: 1 } }));
 });
 
-test("at most 40 searches, 3 at a time; found and not found are remembered 7 days", async () => {
+test("HackStore titles count once their player says Latino; the verdict is kept 7 days, at most 60 checks", async () => {
+  const s = snapshots();
+  s.inicio.rows[0].items = [hs(901, "series"), ...many(1, 9), hs(902)];
+  s.inicio.rows[3].items = [hs(900), ...Array.from({ length: 80 }, (_, i) => hs(2000 + i))];
+  const asked = [];
+  const hsLatino = async (it) => { asked.push(it.ref); return it.id !== "hs-902"; };
+  const d = await build({ snapshots: s, hsLatino });
+  assert.equal(asked.length, 60);
+  assert.equal(d.shelves[0].items[0].id, "hs-901"); // the Top 10's own order
+  assert.equal(d.shelves[0].items[0].langs, "L");
+  assert.ok(!d.shelves[0].items.some((c) => c.id === "hs-902"));
+  assert.ok(d.hero.some((h) => h.card.id === "hs-900"));
+  asked.length = 0;
+  await build({ snapshots: s, hsLatino, previous: d });
+  assert.ok(!asked.includes("hs:901:tv:t-901:2026") && !asked.includes("hs:902:movie:t-902:2026"));
+  const empty = await build({ snapshots: s, hsLatino: async () => null });
+  asked.length = 0;
+  await build({ now: NOW + 2 * DAY, snapshots: s, hsLatino, previous: empty }); // no links yet: asked again the next day
+  assert.ok(asked.includes("hs:901:tv:t-901:2026"));
+});
+
+test("the hero takes this year's and last year's only; llegadas puts them first", async () => {
+  const s = snapshots();
+  s.inicio.rows[1].items.unshift(item(150, "movie", { year: "1949" }));
+  s.inicio.rows[1].items.push(item(151, "movie", { year: "2025" }));
+  const d = await build({ snapshots: s });
+  assert.ok(d.hero.every((h) => Number(h.card.year) >= 2025));
+  assert.equal(d.shelves.find((x) => x.id === "llegadas").items.at(-1).id, "lm-150");
+});
+
+test("a title with no Latin letters takes TMDB's es-MX one, or is left out", async () => {
+  const s = snapshots();
+  s.peliculas.rows[0].items.unshift(item(450, "movie", { title: "功夫", ids: { tmdb: 450 } }));
+  const terror = async (opts) => (await build({ snapshots: s, ...opts })).shelves.find((x) => x.id === "terror").items;
+  assert.ok(!(await terror()).some((c) => c.id === "lm-450"));
+  const tmdb = { find: async () => null, details: async () => ({ title: "Kung Fu", popularity: 9 }) };
+  assert.equal((await terror({ tmdb }))[0].title, "Kung Fu");
+});
+
+test("curated: other names and HackStore by slug; a miss is remembered only when everything was asked", async () => {
+  const asked = [];
+  const d = await build({
+    search: async (q) => (q === "Parque Jurásico" ? [item(1001, "movie", { title: "Parque Jurásico", year: "1993" })] : []),
+    hsFind: async (slug) => { asked.push(slug); return slug === "dragon-ball-z-1989" ? hs(1002, "series", { title: "Dragon Ball Z", year: "1989" }) : null; },
+    hsLatino: async (it) => it.id === "hs-1002",
+  });
+  assert.equal(d.found["Jurassic Park|movie|1993"].id, "lm-1001");
+  assert.equal(d.found["Dragon Ball Z|series|1989"].id, "hs-1002");
+  assert.ok(asked.includes("the-mask-1994"));
+  assert.equal(d.found["Shrek|movie|2001"], null);
+});
+
+test("160 searches the first run, then 40, 3 at a time; found and not found are remembered 7 days", async () => {
   let calls = 0, active = 0, peak = 0;
   const search = async (q) => {
     calls++; peak = Math.max(peak, ++active);
@@ -75,13 +129,14 @@ test("at most 40 searches, 3 at a time; found and not found are remembered 7 day
     return q === "Shrek" ? [item(1000, "movie", { title: "Shrek", year: "2001" })] : [];
   };
   const first = await build({ search });
-  assert.equal(calls, 40);
+  assert.ok(calls <= 160 && calls > 40);
   assert.equal(peak, 3);
   assert.equal(first.found["Shrek|movie|2001"].ref, "lm:1000:movie:t-1000:2026");
   assert.equal(first.found["Titanic|movie|1997"], null);
-  calls = 0;
   const asked = [];
-  await build({ previous: first, search: async (q) => { asked.push(q); return []; } });
+  let slugs = 0;
+  await build({ previous: first, search: async (q) => { asked.push(q); return []; }, hsFind: async () => { slugs++; return null; } });
+  assert.ok(asked.length + slugs <= 40);
   assert.ok(!asked.includes("Shrek") && !asked.includes("Titanic"));
   const later = [];
   await build({ now: NOW + 8 * DAY, previous: first, search: async (q) => { later.push(q); return []; } });
@@ -91,7 +146,7 @@ test("at most 40 searches, 3 at a time; found and not found are remembered 7 day
 test("a site that fails twice is left alone and nothing is remembered as missing", async () => {
   let calls = 0;
   const d = await build({ search: async () => { calls++; throw new Error("down"); } });
-  assert.ok(calls <= 3);
+  assert.ok(calls <= 3, String(calls));
   assert.deepEqual(d.found, {});
 });
 
