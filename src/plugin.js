@@ -332,7 +332,7 @@ export async function screenEvent(ev) {
         // videoclub.json comes in beside the home, never before it; a tick that was only for it ends here
         let extra = null;
         const w = {};
-        if (e.device !== "tv" && (state.homeForce === true || (!state.vcTried && videoclubStale()))) {
+        if (state.homeForce === true || (!state.vcTried && videoclubStale())) {
           extra = ensureVideoclub(limits.loadMs);
           w.vcTried = true;
           if (!state.homeLoad && readHome() && !homeStale()) { await extra; return { state: w }; }

@@ -44,7 +44,7 @@ test("cleaning: only what is drawn, cards that open, the thresholds", () => {
   const d = cleanVideoclub(file());
   assert.equal(d.hero.length, 6);
   assert.equal(d.shelves[0].items.length, 16);
-  assert.deepEqual(Object.keys(d.shelves[0].items[0]).sort(), ["id", "kind", "poster", "ref", "title", "year"]);
+  assert.deepEqual(Object.keys(d.shelves[0].items[0]).sort(), ["genre", "id", "kind", "poster", "ref", "title", "year"]);
   assert.equal(cleanVideoclub(file({ v: 2 })), null);
   assert.equal(cleanVideoclub(file({ hero: file().hero.slice(0, 3) })), null, "3 in the hero");
   assert.equal(cleanVideoclub(file({ shelves: [...file().shelves.slice(0, 4), shelf("corea", 5)] })), null, "4 shelves of 6");
@@ -155,7 +155,7 @@ test("the pin invite: once, after the loads, never on a TV", async () => {
   assert.ok(!find(home(), "home-pin"));
 });
 
-test("without the file the screen is the one of today; the TV never changes", async () => {
+test("without the file the screen is the one of today", async () => {
   use(null);
   const phone = home(), tv = home(ctx("tv", ON));
   assert.ok(find(phone, "menuPill") && !find(phone, "vcNeon"));
@@ -168,7 +168,7 @@ test("without the file the screen is the one of today; the TV never changes", as
   await load();
   clearTreeCache();
   assert.ok(tiles().includes("menu-refresh"), "the videoclub has no Reload button: the menu does");
-  assert.deepEqual(home(ctx("tv", ON)).body, tv.body);
+  assert.notDeepEqual(home(ctx("tv", ON)).body, tv.body, "the TV has its own (videoclub-tv.test.mjs)");
 });
 
 // the file the Action writes, when it is at hand (never committed)

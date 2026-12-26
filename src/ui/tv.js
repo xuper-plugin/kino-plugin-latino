@@ -7,7 +7,9 @@ import { shell, sp } from "./shell.js";
 import { scrimDown, scrimRight } from "./brand.js";
 import { heroSlides, lineOf } from "./hero.js";
 import { homeRows } from "./rows.js";
-import { homeView, sectionRoot } from "./home.js";
+import { homeView, sectionRoot, askVideoclub } from "./home.js";
+import { readVideoclub } from "../data/videoclub.js";
+import { videoclubTvView } from "./videoclubTv.js";
 
 export const INFO_H = 240; // dp: the top left block (clear of the nav, the title, its line, the button)
 const NAV_CLEAR = 64; // dp under the screen's top: the nav's row
@@ -32,6 +34,10 @@ export function focusDataOf(data, card, withLogo = false) {
 
 /** The TV's home (or section) screen for [ctx] from [data]; without data it is the loading view of the phone's home. */
 export function tvHomeView(ctx, data, { section = "home", kind } = {}) {
+  const inicio = section === "home";
+  const vc = inicio ? readVideoclub() : null;
+  const ask = inicio && askVideoclub(ctx);
+  if (vc) return videoclubTvView(ctx, vc, data, { ask });
   if (!data) return homeView(ctx, data, { section, kind });
   const c = caps(ctx);
   const fd = c.focusDetails;
@@ -76,5 +82,5 @@ export function tvHomeView(ctx, data, { section = "home", kind } = {}) {
   // the rows scroll under the head, which stays: one row at a time at the bottom, as the mockup
   const list = { type: "SingleChildScrollView", key: "tvRows", gap: 24, padding: { top: 0, bottom: 24, start: side, end: sp(16 + c.insets.right) },
     positioned: { top: INFO_H, left: 0, right: 0, bottom: 0 }, children: rows };
-  return shell(ctx, { section, body: [info, list], back, root: sectionRoot(ctx && ctx.state, section), inset: false });
+  return shell(ctx, { section, body: [info, list], back, root: sectionRoot(ctx && ctx.state, section, ask), inset: false });
 }

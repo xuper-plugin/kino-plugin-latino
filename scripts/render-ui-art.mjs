@@ -23,7 +23,7 @@ const chunk = (type, data) => {
 };
 
 /** An indexed PNG: `palette` = [[r,g,b,a], ...], `pixel(x, y)` = its index. */
-function png(w, h, palette, pixel) {
+export function png(w, h, palette, pixel) {
   const bits = palette.length <= 2 ? 1 : palette.length <= 4 ? 2 : palette.length <= 16 ? 4 : 8;
   const stride = Math.ceil((w * bits) / 8);
   const raw = Buffer.alloc((stride + 1) * h);
@@ -136,8 +136,7 @@ function cells() {
   return { list: out, height: y };
 }
 
-function lettered() {
-  const { list, height } = cells();
+export function lettered({ list, height } = cells()) {
   const dir = mkdtempSync(join(tmpdir(), "vc-art-"));
   const html = `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{font-family:"Segoe UI",Roboto,sans-serif;width:426px}</style>${
     list.map((c) => `<div style="position:absolute;left:0;top:${c.y}px;width:${c.w}px;height:${c.h}px;overflow:hidden">${c.html}</div>`).join("")}`;
@@ -156,7 +155,7 @@ const erfc = (x) => { const t = 1 / (1 + 0.5 * Math.abs(x)); const r = t * Math.
 const shade = (d, blur) => 0.5 * erfc(d / ((blur / 2) * Math.SQRT2));
 
 /** An 8-bit picture of `rgba(x, y)` with alpha in steps of 4: few enough colours for a palette. */
-function drawn(w, h, rgba) {
+export function drawn(w, h, rgba) {
   const palette = [], at = new Map(), px = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const [r, g, b, alpha] = rgba(x, y);
