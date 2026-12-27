@@ -389,7 +389,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "0e34c7de69a4aa5f7a1e80e7dc092dfb15be55c6c8ea78dbbfd54e5e6714e8787daa62a4e97d28ce02285a1b01e83a79ec7e09891c3d7fdcd7b433d6e978cd02"
+    "value": "4a0f0beaafcd81d2236e5486e57da8f0f22f9fd74a936f0b39fc34ce3ce739758ae0b2292cf608b942cdab53f4cfb2c163d5ba6f1091a69d4f48bbaa027ee604"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver",
