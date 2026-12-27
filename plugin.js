@@ -3680,6 +3680,7 @@ function tgWelcomeView(ctx) {
   return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{
     type: "Column",
     key: "tgWelcomeColumn",
+    fill: true,
     padding: { compact: 16, expanded: 24 },
     gap: 16,
     crossAxisAlignment: "center",
@@ -4907,7 +4908,7 @@ function entry(c, data, hero2, en, anime) {
     img3("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at2(50, 84, 330, 66) }),
     // anchored by its foot: a title of two lines grows upwards
     { type: "Column", key: "tvVcWords", gap: 4, positioned: { left: pct2(SIDE, W2), width: pct2(312, W2), bottom: pct2(H - 206, H) }, children: [
-      { type: "Text", key: "tvVcTitle", style: "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin7(first.card.title, first.card.title) },
+      { type: "Text", key: "tvVcTitle", style: first.card.title.length > 28 ? "h3" : "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin7(first.card.title, first.card.title) },
       { type: "Text", key: "tvVcSub", style: "h5", color: "muted", maxLines: 1, focusSlot: "subtitle", ...twin7(lead.focusData.subtitle, lead.focusData.subtitleEn) }
     ] },
     {
@@ -5361,7 +5362,7 @@ var T = {
     kofi: "Apoyar en Ko-fi",
     cafecito: "Apoyar en Cafecito",
     scan: "Para apoyar, escanea con tu celular:",
-    enter: "Pasar al videoclub",
+    enter: "Ingresar ahora",
     enterHint: "Puedes entrar ahora, apoyes o no."
   },
   en: {
@@ -5371,7 +5372,7 @@ var T = {
     kofi: "Support on Ko-fi",
     cafecito: "Support on Cafecito",
     scan: "To support, scan with your phone:",
-    enter: "Step into the store",
+    enter: "Enter now",
     enterHint: "You can come in now, whether you support or not."
   }
 };

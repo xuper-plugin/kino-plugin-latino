@@ -22,14 +22,14 @@ const T = {
     title: "Ya eres de la casa",
     body: "Reunimos pelis y series en español latino y las mantenemos al día. Si te sirve, déjanos algo en el frasco del mostrador. Es voluntario, desde 1 dólar.",
     kofi: "Apoyar en Ko-fi", cafecito: "Apoyar en Cafecito", scan: "Para apoyar, escanea con tu celular:",
-    enter: "Pasar al videoclub", enterHint: "Puedes entrar ahora, apoyes o no.",
+    enter: "Ingresar ahora", enterHint: "Puedes entrar ahora, apoyes o no.",
   },
   en: {
     card: "Membership card number 0001. Name: you. Entry: free. Fines: none. Expires: never. Approved.",
     title: "You're one of us",
     body: "We gather movies and shows in Latin Spanish and keep them up to date. If you like it, leave something in the jar on the counter. It is voluntary, from 1 dollar.",
     kofi: "Support on Ko-fi", cafecito: "Support on Cafecito", scan: "To support, scan with your phone:",
-    enter: "Step into the store", enterHint: "You can come in now, whether you support or not.",
+    enter: "Enter now", enterHint: "You can come in now, whether you support or not.",
   },
 };
 

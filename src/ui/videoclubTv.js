@@ -81,7 +81,7 @@ function entry(c, data, hero, en, anime) {
     img("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at(50, 84, 330, 66) }),
     // anchored by its foot: a title of two lines grows upwards
     { type: "Column", key: "tvVcWords", gap: 4, positioned: { left: pct(SIDE, W), width: pct(312, W), bottom: pct(H - 206, H) }, children: [
-      { type: "Text", key: "tvVcTitle", style: "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin(first.card.title, first.card.title) },
+      { type: "Text", key: "tvVcTitle", style: first.card.title.length > 28 ? "h3" : "h2", bold: true, maxLines: 2, focusSlot: "title", ...twin(first.card.title, first.card.title) },
       { type: "Text", key: "tvVcSub", style: "h5", color: "muted", maxLines: 1, focusSlot: "subtitle", ...twin(lead.focusData.subtitle, lead.focusData.subtitleEn) },
     ] },
     { type: "Row", key: "tvVcWatch", radius: "full", background: "primary", justify: "center", crossAxisAlignment: "center", positioned: at(SIDE, 212, 200, 40),
