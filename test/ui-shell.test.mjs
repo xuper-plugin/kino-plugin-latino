@@ -41,7 +41,7 @@ test("searchHere: Search opens Kino's search narrowed to Latino, with an empty b
 for (const device of ["phone", "tv"]) {
   test(`${device} without caps (an older Kino): the degraded frame, nothing unreachable, no focusData, no immersive`, () => {
     const c = ctx(device, null);
-    const tree = (device === "tv" ? tvHomeView : homeView)(c, full());
+    const tree = (device === "tv" ? tvHomeView : homeView)(c, full(), { section: "kind.m" });
     const text = JSON.stringify(tree);
     assert.ok(!tree.immersive && !text.includes("focusData") && !text.includes("focusSlot"));
     const all = nodes(tree);
@@ -58,7 +58,7 @@ for (const device of ["phone", "tv"]) {
 test("the menu lists every destination and Ajustes, marks where it was opened and returns there with Back", () => {
   const tree = menuView(ctx("phone", ON, { from: "kind.s" }));
   const tiles = nodes(tree).filter((n) => n.type === "ListTile");
-  assert.deepEqual(tiles.map((t) => t.onTap), ["nav.home", "nav.kind.m", "nav.kind.s", "nav.seen", "openSettings"]);
+  assert.deepEqual(tiles.map((t) => t.onTap), ["nav.home", "nav.kind.m", "nav.kind.s", "nav.seen", "refreshHome", "openSettings"]);
   assert.ok(tiles[2].trailing && !tiles[0].trailing);
   assert.equal(tree.onBack, "nav.kind.s");
   assert.equal(fromOf({ from: "bogus" }), "home");

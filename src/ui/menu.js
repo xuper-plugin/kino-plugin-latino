@@ -2,7 +2,6 @@
 // from marked, and Ajustes (the settings page lived in std's bar, which the Cine shell does not draw).
 import { shell, SECTIONS, sp } from "./shell.js";
 import { caps } from "./caps.js";
-import { readVideoclub } from "../data/videoclub.js";
 
 const ICONS = { home: "home", "kind.m": "movie", "kind.s": "tv", seen: "bookmark" };
 const twin = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
@@ -20,7 +19,7 @@ export function menuView(ctx) {
     { type: "Text", key: "menuTitle", style: "h4", bold: true, padding: { x: 16, y: 8 }, ...twin("Menú", "Menu") },
     ...SECTIONS.map((s) => tile("menu-" + s.id, ICONS[s.id] || "list", s.label, s.labelEn, "nav." + s.id, s.id === from)),
     // the videoclub's Inicio has no Reload button of its own
-    ...(!readVideoclub() ? [] : [tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome")]),
+    tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome"),
     tile("menu-settings", "settings", "Ajustes", "Settings", "openSettings", false),
   ] };
   return shell(ctx, { section: "menu", body, root: { onBack: "nav." + from } });

@@ -29,7 +29,10 @@ import { isSection, navSection } from "./ui/shell.js";
 import { menuView, fromOf } from "./ui/menu.js";
 import { sectionTree, clearTreeCache } from "./ui/section.js";
 import { isHomeTick, HOME_TICK, HOME_RETRY, PIN_YES, PIN_NO, nextHomeGen } from "./ui/home.js";
-import { readVideoclub, videoclubStale, ensureVideoclub } from "./data/videoclub.js";
+import { videoclubStale, ensureVideoclub } from "./data/videoclub.js";
+import { videoclubDesign } from "./ui/videoclubRows.js";
+import { videoclubFailed } from "./ui/videoclubHome.js";
+import { shelvesOf } from "./ui/videoclub.js";
 import { readHome, homeStale, loadHome, limits } from "./data/home.js";
 import { isSupporter, enter, paywallView, KOFI, CAFECITO } from "./paywall.js";
 import manifest from "../kino-plugin.json" with { type: "json" };
@@ -294,8 +297,12 @@ export async function screen(ctx) {
   // (not after a failed read: its Retry banner is there)
   const st = c.state || {};
   const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
-  const tree = sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
-  return section === "home" ? tgDecorate(tree, c) : tree; // the Telegram button and welcome: the home section only
+  const draw = () => sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section);
+  if (section !== "home") return draw();
+  try { return tgDecorate(draw(), c); } catch (err) { // the Telegram button and welcome: the home section only
+    try { getKino().log("[latino]", "home view failed", (err && (err.code || err.message)) || "error"); } catch { /* no log */ }
+    return videoclubFailed(c); // the videoclub with Retry, never an empty or a plain page
+  }
 }
 
 /** A "nav.<section>" event picks a section; from a pushed Ajustes page it also pops it. */
@@ -327,7 +334,7 @@ export async function screenEvent(ev) {
       case "open":
         // the welcome: the TV opens on Ingresar, not on the Close (only when the welcome is what draws: not over the resolver gate)
         if (!isSupporter()) return { state: {}, ...(welcomeShows(e) ? { focus: "pwEnter" } : {}) };
-        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false } }, e, { id: "latino", kino: getKino(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
+        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false, vcTried: false } }, e, { id: "latino", kino: getKino(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
       case HOME_TICK: {
         // videoclub.json comes in beside the home, never before it; a tick that was only for it ends here
         let extra = null;
@@ -344,9 +351,11 @@ export async function screenEvent(ev) {
         }
       }
       case "dice": { // "¿No sabes qué ver?": any title of the shelves, never the same one twice in a row
-        const vc = readVideoclub();
-        const pool = vc ? [...new Map(vc.shelves.flatMap((s) => s.items).map((c) => [c.id, c])).values()].filter((c) => c.id !== state.dice) : [];
-        if (!pool.length) return {};
+        const data = readHome();
+        const vc = videoclubDesign(data);
+        const shelves = !vc ? [] : vc.shelves.length ? vc.shelves : shelvesOf(vc, data);
+        const pool = [...new Map(shelves.flatMap((s) => s.items).map((c) => [c.id, c])).values()].filter((c) => c.id !== state.dice);
+        if (!pool.length) return { toast: { text: "Aún estamos acomodando los estantes", textEn: "Still stocking the shelves", role: "info" } };
         const c = pool[Math.floor(Math.random() * pool.length)];
         return { state: { dice: c.id }, go: { title: { ref: c.ref, kind: c.kind, id: c.id, title: c.title } } };
       }

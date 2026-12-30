@@ -4,6 +4,8 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { checkScreenTree, countNodes } from "../sdk/screen.mjs";
 import { sectionData, sectionView, seenView, sectionTree, clearTreeCache } from "../src/ui/section.js";
+import { homeView } from "../src/ui/home.js";
+import { tvHomeView } from "../src/ui/tv.js";
 import { resetHome, readHome, loadHome, homeStale, limits } from "../src/data/home.js";
 import * as plugin from "../src/plugin.js";
 import { ctx, ON, nodes, card, row, range, full, snapshotFiles, snapshotKino } from "./helpers/cine.mjs";
@@ -52,12 +54,13 @@ for (const device of ["phone", "tv"]) {
 test("Review Focus 3: a card with no ids, no backdrop and no logo is drawn; its focusData has no backdrop and no logo", () => {
   const bare = { id: "g1", ref: "lm:1:movie:x", title: "Sin nada", kind: "movie" };
   const d = full({ rows: [row("top10", "Top 10", range(1, 6).map((i) => card(i)).concat(bare)), row("g-kids-tv", "Infantil", [bare, card(2, { nob: true })], "genre:kids:tv")] });
-  const tree = sectionTree(ctx("tv", [...ON, "focusLogo"]), d, "home");
+  const rows = (c) => (c.device === "tv" ? tvHomeView : homeView)(c, d, { section: "kind.m" });
+  const tree = rows(ctx("tv", [...ON, "focusLogo"]));
   assert.deepEqual(check(tree).dropped, []);
   const n = nodes(tree).find((x) => x.type === "titleCard" && x.item.id === "g1");
   assert.equal(n.focusData.logo, undefined);
   assert.equal(n.focusData.backdrop, undefined);
-  assert.deepEqual(check(sectionTree(ctx("phone", ON), d, "home")).dropped, []);
+  assert.deepEqual(check(rows(ctx("phone", ON))).dropped, []);
 });
 
 test("Review Focus 2: a snapshot with 25 rows of 24 titles per tab stays well under 600 nodes on the TV and the phone", async () => {
@@ -144,7 +147,7 @@ test("Review Focus 1: first run with no snapshot and no network: skeleton and a 
   const failed = await plugin.screen(c({ state: tick.state }));
   assert.deepEqual(check(failed).dropped, []);
   assert.ok(nodes(failed).some((n) => n.key === "loadFailed" && n.action.onTap === "homeRetry"));
-  assert.ok(!failed.every, "no timer while the banner waits for the person");
+  assert.equal(failed.every.event, "homeRetry", "asked again after a few minutes");
   const retry = await plugin.screenEvent({ name: "homeRetry", state: tick.state });
   assert.equal(retry.state.homeLoad, true);
   assert.equal(retry.state.homeGen, 1);
@@ -160,14 +163,14 @@ test("plugin.screen: the Cine once the resolver is there; std's gate before; std
   const gate = await plugin.screen({ ...base, installed: {} });
   assert.ok(nodes(gate).some((n) => n.key === "installResolver"));
   const cine = await plugin.screen({ ...base, installed });
-  assert.ok(nodes(cine).some((n) => n.key === "menuPill"));
+  assert.ok(nodes(cine).some((n) => n.key === "vcWall"));
   const settings = await plugin.screen({ ...base, installed, route: { name: "settings" } });
   assert.ok(!nodes(settings).some((n) => n.key === "menuPill") && settings.appBar);
   assert.ok(nodes(await plugin.screen({ ...base, installed, state: { section: "kind.s" } })).some((n) => n.key === "menuPill"));
   assert.ok(nodes(await plugin.screen({ ...base, installed, state: { section: "menu", from: "kind.s" } })).some((n) => n.key === "menu"));
   assert.ok(nodes(await plugin.screen({ ...base, installed, state: { section: "zzz" } })).some((n) => n.key === "home-scroll"), "a stale section is the first one");
   const tv = await plugin.screen({ ...base, device: "tv", installed });
-  assert.ok(nodes(tv).some((n) => n.key === "tvNav"));
+  assert.ok(nodes(tv).some((n) => n.key === "tvVcWall"));
 });
 
 test("plugin.screenEvent: nav.*, the TV's tabs, the menu's Back, Reload, Ajustes through std", async () => {
@@ -204,7 +207,7 @@ test("a stale draw (the history moved) asks for a load once, not while a load or
   assert.ok(!(await plugin.screen(c({ homeFailed: true }))).every);
 });
 
-test("the kept copy: UTF-8 bytes under the cap with the real snapshot, a TTL, no `fresh`, all of Inicio's rows, and std's unused tab copies removed", async () => {
+test("the kept copy: UTF-8 bytes under the cap with the real snapshot, no TTL, no `fresh`, all of Inicio's rows, and std's unused tab copies removed", async () => {
   // the real snapshot as the GitHub Action enriches it: imdb id + logo on every card with a tmdb id, and a Top 10 row of 10
   const files = snapshotFiles();
   for (const f of Object.values(files)) {
@@ -222,7 +225,7 @@ test("the kept copy: UTF-8 bytes under the cap with the real snapshot, a TTL, no
   assert.ok(Buffer.byteLength(text) <= 90000 && Buffer.byteLength(text) <= limits.maxBytes, "bytes " + Buffer.byteLength(text));
   console.log(`kept copy: ${Buffer.byteLength(text)} bytes`);
   assert.ok(!JSON.parse(text).partial, "the enriched snapshot is kept whole, not cut to a partial copy");
-  assert.ok(sets.find(([k]) => k === "ui1:home")[1].ttlMs > 0, "ttlMs");
+  assert.equal(sets.find(([k]) => k === "ui1:home")[1], undefined, "never dropped for its age");
   assert.ok(!text.includes('"fresh"') && !text.includes('"seen"'));
   for (const k of ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"]) assert.equal(kino.storage.get(k), null, k);
   assert.equal(kino.storage.get("std:inflight"), "xxxxxxxxxx", "nothing else of std is touched");

@@ -577,10 +577,10 @@ async function seasonList(title, { req }) {
   const seasons = j && j.data ? seasonNumbers(j.data.seasons) : null;
   return seasons && seasons.length ? { found: true, seasons } : null;
 }
-async function listing(kind, page4, extraFilter, { req }) {
+async function listing(kind, page5, extraFilter, { req }) {
   const type = postTypeOf(kind);
   const filter = encodeURIComponent(JSON.stringify(extraFilter));
-  const url = `${API}/listing/${type}?filter=${filter}&page=${page4 || 1}&orderBy=latest&order=desc&postType=${type}&postsPerPage=24`;
+  const url = `${API}/listing/${type}?filter=${filter}&page=${page5 || 1}&orderBy=latest&order=desc&postType=${type}&postsPerPage=24`;
   const j = await getJsonStrict(req, url);
   if (!j || !j.data) throw siteError("listing missing");
   return (j.data.posts || []).map(item);
@@ -591,10 +591,10 @@ async function post({ postId, kind, slug: slug2 }, { req }) {
   const d = j && !j.error && j.data;
   return d && String(d._id) === String(postId) ? item(d) : null;
 }
-var latest = (kind, page4, ctx) => listing(kind, page4, {}, ctx);
-async function byGenre(genre, kind, page4, ctx) {
+var latest = (kind, page5, ctx) => listing(kind, page5, {}, ctx);
+async function byGenre(genre, kind, page5, ctx) {
   const gid = genreId(genre, GENRES);
-  return gid == null ? [] : listing(kind, page4, { genres: [gid] }, ctx);
+  return gid == null ? [] : listing(kind, page5, { genres: [gid] }, ctx);
 }
 async function search(q, { req }) {
   const j = await getJsonStrict(req, `${API}/search?postType=any&q=${encodeURIComponent(q)}&postsPerPage=12`);
@@ -670,8 +670,8 @@ async function list2(title, { req }) {
     return toEmbeds(id2, j && j.data);
   });
 }
-async function listing2(kind, page4, genre, { req }) {
-  let url = `${API2}/listing?post_type=${postTypeOf(kind)}&page=${page4 || 1}&order=latest`;
+async function listing2(kind, page5, genre, { req }) {
+  let url = `${API2}/listing?post_type=${postTypeOf(kind)}&page=${page5 || 1}&order=latest`;
   if (genre != null) url += `&genres=${genre}`;
   const j = await getJsonStrict(req, url);
   if (!j || !j.data) throw siteError("listing missing");
@@ -683,10 +683,10 @@ async function post2({ postId, kind, slug: slug2 }, { req }) {
   const d = j && !j.error && j.data;
   return d && String(d._id) === String(postId) ? item2(d) : null;
 }
-var latest2 = (kind, page4, ctx) => listing2(kind, page4, null, ctx);
-async function byGenre2(genre, kind, page4, ctx) {
+var latest2 = (kind, page5, ctx) => listing2(kind, page5, null, ctx);
+async function byGenre2(genre, kind, page5, ctx) {
   const gid = genreId(genre, GENRES2);
-  return gid == null ? [] : listing2(kind, page4, gid, ctx);
+  return gid == null ? [] : listing2(kind, page5, gid, ctx);
 }
 
 // src/sources/cinecalidad.js
@@ -825,8 +825,8 @@ var splitLabel = (label4) => {
   const i = label4.lastIndexOf("-");
   return i < 0 ? { server: "", lang: label4 } : { server: label4.slice(0, i).trim(), lang: label4.slice(i + 1).trim() };
 };
-async function embedRows(page4, req) {
-  const opts = options2(page4).slice(0, MAX_OPTIONS);
+async function embedRows(page5, req) {
+  const opts = options2(page5).slice(0, MAX_OPTIONS);
   const failures = [];
   const one = async (o) => {
     try {
@@ -893,11 +893,11 @@ async function list4(title, { req }) {
   const tv2 = title.kind === "tv";
   if (tv2 && (title.season == null || title.episode == null)) return [];
   let missing = null;
-  const page4 = await (tv2 ? episodeHit(title, req, (seasonFound) => {
+  const page5 = await (tv2 ? episodeHit(title, req, (seasonFound) => {
     if (!missing || seasonFound) missing = { seasonFound };
   }) : movieHit(title, req));
-  if (!page4) return missing ? episodeMissing(missing.seasonFound) : [];
-  return orEmpty(async () => toEmbeds(id4, await embedRows(page4, req)));
+  if (!page5) return missing ? episodeMissing(missing.seasonFound) : [];
+  return orEmpty(async () => toEmbeds(id4, await embedRows(page5, req)));
 }
 
 // src/sources/seriesflix.js
@@ -952,10 +952,10 @@ function rows(html) {
 async function episodePage(title, slug2, season, episode, req) {
   const r = await req(`${SITE5}/episodio/${slug2}-${season}x${episode}`);
   if (!r.ok) return null;
-  const page4 = r.text();
-  const y = /<span class="Date">(\d{4})<\/span>/.exec(page4);
+  const page5 = r.text();
+  const y = /<span class="Date">(\d{4})<\/span>/.exec(page5);
   if (!y && title.year) return null;
-  return !title.year || episodeYearOk(Number(y[1]), title) ? page4 : null;
+  return !title.year || episodeYearOk(Number(y[1]), title) ? page5 : null;
 }
 async function list5(title, { req }) {
   if (title.kind !== "tv" || title.season == null || title.episode == null) return [];
@@ -2538,13 +2538,13 @@ var MAX_PAGE = 500;
 var memo = /* @__PURE__ */ new Map();
 var PAGE_MS = 1e4;
 var upTo = (cap, untilMs) => Math.min(cap, untilMs == null ? cap : untilMs - Date.now());
-async function listing3(kino2, { site, kind, genre = null, page: page4 = 1, deadlineMs = PAGE_MS }) {
-  const key = `${site}:${kind}:${genre || ""}:${page4}`;
+async function listing3(kino2, { site, kind, genre = null, page: page5 = 1, deadlineMs = PAGE_MS }) {
+  const key = `${site}:${kind}:${genre || ""}:${page5}`;
   const hit = memo.get(key);
   if (hit && Date.now() - hit.at < LIST_TTL_MS) return hit.items;
   const source = SITES[site];
   const req = makeRequester(kino2, { budget: 3, deadline: Date.now() + deadlineMs });
-  const items = genre ? await source.byGenre(genre, kind, page4, { req }) : await source.latest(kind, page4, { req });
+  const items = genre ? await source.byGenre(genre, kind, page5, { req }) : await source.latest(kind, page5, { req });
   if (memo.size > 80) memo.clear();
   if (items.length) memo.set(key, { at: Date.now(), items });
   return items;
@@ -2600,16 +2600,16 @@ async function browsePage(kino2, settings, ref, cursor, { untilMs } = {}) {
   if (!b) throw kino2.error("not_found", "unknown browse ref");
   const site = siteFor(settings, b);
   if (!site) return { items: [] };
-  const page4 = pageOf(cursor);
+  const page5 = pageOf(cursor);
   let raw;
   try {
-    raw = await listing3(kino2, { ...b, site, page: page4, deadlineMs: upTo(PAGE_MS, untilMs) });
+    raw = await listing3(kino2, { ...b, site, page: page5, deadlineMs: upTo(PAGE_MS, untilMs) });
   } catch (e) {
     kino2.log("[latino]", "browse", site, e && e.code || "error");
-    throw kino2.error("unavailable", `listing failed: ${site} page ${page4}`, { userMessage: t("sourcesDown", kino2) });
+    throw kino2.error("unavailable", `listing failed: ${site} page ${page5}`, { userMessage: t("sourcesDown", kino2) });
   }
   const items = dedup(raw.map((i) => dress(kino2, i)));
-  return items.length && page4 < MAX_PAGE ? { items, next: String(page4 + 1) } : { items };
+  return items.length && page5 < MAX_PAGE ? { items, next: String(page5 + 1) } : { items };
 }
 var fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 var PAGES_PER_CALL = 4;
@@ -2624,7 +2624,7 @@ async function searchWithin(kino2, settings, within2, q, cursor, { untilMs } = {
   const pages = [];
   for (let p = start; p < start + PAGES_PER_CALL && p <= MAX_PAGE; p++) pages.push(p);
   const deadlineMs = upTo(SCOPED_DEADLINE_MS, untilMs);
-  const got = await Promise.all(pages.map((page4) => listing3(kino2, { ...b, site, page: page4, deadlineMs }).catch(() => null)));
+  const got = await Promise.all(pages.map((page5) => listing3(kino2, { ...b, site, page: page5, deadlineMs }).catch(() => null)));
   if (got.every((l) => l === null)) return null;
   const lists = got.map((l) => l || []);
   const hits = lists.flat().filter((i) => {
@@ -3159,8 +3159,8 @@ function railsOf(rows3) {
     items: uniform(r.items.slice(0, MAX_RAIL_ITEMS).map(cardOf))
   }));
 }
-function tabOf(page4) {
-  const rows3 = page4 && Array.isArray(page4.rows) ? page4.rows : [];
+function tabOf(page5) {
+  const rows3 = page5 && Array.isArray(page5.rows) ? page5.rows : [];
   const rails = railsOf(rows3);
   if (rails.length === 0) return null;
   return { slides: slidesOf(rows3), posterSlides: posterSlidesOf(rows3), rails };
@@ -3344,7 +3344,7 @@ function browseView(cfg, { tab, data, recent, pending, failed, searching = false
     body.push(heroSkeleton(), railSkeleton(1), railSkeleton(2), railSkeleton(3));
   }
   const isBanner = (n) => !!n && (n.type === "heroCard" || n.key === "heroSkeleton" || n.type === "PageView" && String(n.key).startsWith("hero"));
-  const banner = body.length > 0 && isBanner(body[0]) ? body.shift() : null;
+  const banner2 = body.length > 0 && isBanner(body[0]) ? body.shift() : null;
   const tabsInBar = tv2 && withTabs;
   const appBar = bar({
     leading: leaveButton(cfg),
@@ -3380,7 +3380,7 @@ function browseView(cfg, { tab, data, recent, pending, failed, searching = false
     appBar,
     body: { type: "Column", key: "page", children: [
       ...withTabs && !tv2 ? [{ type: "Column", key: "tabsRow", padding: { compact: 0, expanded: 24 }, children: [tabBar(tabs2, active)] }] : [],
-      { type: "SingleChildScrollView", key: "browse-" + active, flex: 1, children: ownBlocks ? ownBlocks.filter((b) => b && Array.isArray(b.nodes) && b.nodes.length).flatMap((b, i) => b.edge ? b.nodes : [{ type: "Column", key: "block-" + i, padding: { compact: 12, expanded: 24 }, gap: 16, crossAxisAlignment: "stretch", children: b.nodes }]) : [...banner ? [banner] : [], { type: "Column", padding: { compact: 12, expanded: 24 }, gap: 16, children: [...Array.isArray(ownTop) ? ownTop : [], ...body] }] },
+      { type: "SingleChildScrollView", key: "browse-" + active, flex: 1, children: ownBlocks ? ownBlocks.filter((b) => b && Array.isArray(b.nodes) && b.nodes.length).flatMap((b, i) => b.edge ? b.nodes : [{ type: "Column", key: "block-" + i, padding: { compact: 12, expanded: 24 }, gap: 16, crossAxisAlignment: "stretch", children: b.nodes }]) : [...banner2 ? [banner2] : [], { type: "Column", padding: { compact: 12, expanded: 24 }, gap: 16, children: [...Array.isArray(ownTop) ? ownTop : [], ...body] }] },
       // std 1.11.0: the plugin's own nodes (extras.nodes): pop-ups declared in the tree, drawn only once opened.
       ...Array.isArray(ownNodes) ? ownNodes : []
     ] },
@@ -3760,7 +3760,7 @@ function snapshotRows(text6, tab, now = Date.now()) {
   return o.rows;
 }
 var lastSource = null;
-function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = null, logo = null, logoAspect = "1:1", needsResolver, hasSettings, tabs: tabs2, loadTab, homeKey = null, titleOf: titleOf2, typeOf, tmdbPictures = false, imageHeaders = null, searchHere = null, page: page4 = null, extras = null, barSearch = true, backArrow = true, snapshot = null, pluginId = null }) {
+function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = null, logo = null, logoAspect = "1:1", needsResolver, hasSettings, tabs: tabs2, loadTab, homeKey = null, titleOf: titleOf2, typeOf, tmdbPictures = false, imageHeaders = null, searchHere = null, page: page5 = null, extras = null, barSearch = true, backArrow = true, snapshot = null, pluginId = null }) {
   const cfg = { name: name12, nameEn, nameStyle, logo, logoAspect, imageHeaders, hasSettings: !!hasSettings, barSearch: barSearch !== false, backArrow: backArrow !== false, tabs: Array.isArray(tabs2) && tabs2.length > 0 ? tabs2 : DEFAULT_TABS };
   const TAB_IDS = cfg.tabs.map((t2) => t2.id);
   lastSource = { tabs: cfg.tabs, loadTab, titleOf: titleOf2, typeOf };
@@ -3917,7 +3917,7 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = nul
     const loaded = TAB_IDS.map((t2) => memo3.get(t2)).filter(Boolean).map((m) => m.data);
     const pending = Array.isArray(st.pending) && st.pending.length > 0;
     const searching = st.searching === true;
-    if (page4) {
+    if (page5) {
       const tree = browseView(cfg, {
         tab: TAB_IDS[0],
         data: null,
@@ -3926,10 +3926,10 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = nul
         failed: false,
         searching,
         device,
-        own: page4.view({ ...c, state: st }) || [],
-        ownActions: page4.actions ? page4.actions({ ...c, state: st }) || [] : []
+        own: page5.view({ ...c, state: st }) || [],
+        ownActions: page5.actions ? page5.actions({ ...c, state: st }) || [] : []
       });
-      const every = page4.every ? page4.every({ ...c, state: st }) : null;
+      const every = page5.every ? page5.every({ ...c, state: st }) : null;
       return tgDecorate(every ? { ...tree, every } : tree, c);
     }
     const x = { ...c, state: st };
@@ -3959,16 +3959,16 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = nul
   }
   async function load(tab) {
     set(INFLIGHT_KEY, JSON.stringify({ tab, at: Date.now() }));
-    let page5;
+    let page6;
     try {
-      page5 = await fromSnapshot2(tab) || await loadTab(tab);
+      page6 = await fromSnapshot2(tab) || await loadTab(tab);
     } finally {
       try {
         kino2.storage.remove(INFLIGHT_KEY);
       } catch (_) {
       }
     }
-    const data = tabOf(page5);
+    const data = tabOf(page6);
     if (data) {
       memo3.set(tab, { data, whole: true });
       writeSnap(tab, data);
@@ -3983,10 +3983,10 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = nul
       return tgOpen(await events.openHome(ev), ev, { id: pluginId, kino: kino2, allowWelcome: tgPlainHome(ev) && !gated });
     },
     async openHome(ev) {
-      if (page4) {
+      if (page5) {
         let patch = {};
         try {
-          patch = (page4.open ? await page4.open(ev) : {}) || {};
+          patch = (page5.open ? await page5.open(ev) : {}) || {};
         } catch (e) {
           log("page open", e && e.code || "error");
         }
@@ -4113,7 +4113,7 @@ function makeStandardScreen({ kino: kino2, name: name12, nameEn, nameStyle = nul
     const e = ev || {};
     const name13 = e.name != null ? e.name : e.event;
     if (name13 === "tgJoin") return tgHandle(e, kino2);
-    const ownEvents = page4 && page4.events ? page4.events : extras && extras.events ? extras.events : null;
+    const ownEvents = page5 && page5.events ? page5.events : extras && extras.events ? extras.events : null;
     const own = ownEvents && typeof name13 === "string" && Object.hasOwn(ownEvents, name13) && !Object.hasOwn(events, name13) ? ownEvents[name13] : null;
     if (own) return await own({ ...e, state: e.state || {} }) ?? null;
     const handler = typeof name13 === "string" && name13 !== "openTabs" && name13 !== "openHome" && Object.hasOwn(events, name13) ? events[name13] : null;
@@ -4304,95 +4304,6 @@ function shell(ctx, { section: section2 = "home", body, root = {}, inset = true,
   return { type: "Scaffold", ...root, appBar, body: { type: "Column", key: "cine", children: nodes } };
 }
 
-// src/data/videoclub.js
-var REPO = "xuper-plugin/kino-plugin-latino";
-var KEY4 = "vc1";
-var AT_KEY = "vc1At";
-var STALE_MS = 3 * 60 * 60 * 1e3;
-var MIN_HERO = 4;
-var MAX_HERO = 6;
-var MIN_SHELF = 6;
-var MAX_SHELF = 16;
-var MIN_SHELVES = 5;
-var MAX_SHELVES = 12;
-var MAX_COPY = 64e3;
-var mem = null;
-var getKino = () => globalThis.kino;
-var str = (v) => typeof v === "string" && v ? v : "";
-var list12 = (v) => Array.isArray(v) ? v : [];
-function card(c) {
-  if (!c || !str(c.id) || !str(c.ref) || !str(c.title) || !/^https:\/\//.test(str(c.poster)) || c.kind !== "movie" && c.kind !== "series") return null;
-  const year2 = /^\d{4}$/.test(String(c.year)) ? String(c.year) : "";
-  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...year2 ? { year: year2 } : {}, ...str(c.genre) ? { genre: c.genre } : {} };
-}
-function cleanVideoclub(d) {
-  if (!d || d.v !== 1) return null;
-  const hero2 = list12(d.hero).map((h) => {
-    const c = card(h && h.card);
-    return c && { card: c, sticker: str(h.sticker), stickerEn: str(h.stickerEn) || str(h.sticker) };
-  }).filter(Boolean).slice(0, MAX_HERO);
-  const shelves = list12(d.shelves).map((s) => s && /^[A-Za-z0-9_-]{1,40}$/.test(s.id) && str(s.title) ? {
-    id: s.id,
-    title: s.title,
-    titleEn: str(s.titleEn) || s.title,
-    ...str(s.tone) ? { tone: s.tone } : {},
-    ...s.numbered === true ? { numbered: true } : {},
-    items: list12(s.items).map(card).filter(Boolean).slice(0, MAX_SHELF)
-  } : null).filter((s) => s && s.items.length >= MIN_SHELF).slice(0, MAX_SHELVES);
-  if (hero2.length < MIN_HERO || shelves.length < MIN_SHELVES) return null;
-  return { v: 1, at: Number(d.at) || 0, hero: hero2, shelves };
-}
-function readVideoclub() {
-  if (mem) return mem;
-  try {
-    const t2 = getKino().storage.get(KEY4);
-    if (t2) mem = cleanVideoclub(JSON.parse(t2));
-  } catch {
-  }
-  return mem;
-}
-function videoclubStale(now = Date.now()) {
-  try {
-    const at4 = Number(getKino().storage.get(AT_KEY)) || 0;
-    return now - at4 > STALE_MS || at4 > now;
-  } catch {
-    return false;
-  }
-}
-function copyOf(d) {
-  let text6 = "";
-  for (const n of [MAX_SHELF, 12, 8, MIN_SHELF]) {
-    text6 = JSON.stringify({ ...d, shelves: d.shelves.map((s) => ({ ...s, items: s.items.slice(0, n) })) });
-    if (text6.length <= MAX_COPY) return text6;
-  }
-  return "";
-}
-async function ensureVideoclub(budgetMs = SNAPSHOT_TIMEOUT_MS) {
-  const kino2 = getKino();
-  try {
-    const ms = Math.min(SNAPSHOT_TIMEOUT_MS, budgetMs);
-    const run = async () => {
-      const r = await kino2.fetch(snapshotUrl(REPO, "videoclub"), { timeoutMs: ms });
-      return r && r.ok ? cleanVideoclub(JSON.parse(await r.text())) : null;
-    };
-    const o = await within(kino2, run(), ms, null);
-    if (o.e) throw o.e;
-    const d = o.late ? null : o.v;
-    if (d) {
-      mem = d;
-      const text6 = copyOf(d);
-      if (text6) kino2.storage.set(KEY4, text6);
-      kino2.storage.set(AT_KEY, String(Date.now()));
-    }
-  } catch (e) {
-    try {
-      kino2.log("[latino]", "videoclub failed", e && (e.code || e.message) || "error");
-    } catch {
-    }
-  }
-  return readVideoclub();
-}
-
 // src/ui/menu.js
 var ICONS = { home: "home", "kind.m": "movie", "kind.s": "tv", seen: "bookmark" };
 var twin3 = (es, en, k = "text") => ({ [k]: es, [k + "En"]: en });
@@ -4412,14 +4323,14 @@ function menuView(ctx) {
     { type: "Text", key: "menuTitle", style: "h4", bold: true, padding: { x: 16, y: 8 }, ...twin3("Men\xFA", "Menu") },
     ...SECTIONS.map((s) => tile("menu-" + s.id, ICONS[s.id] || "list", s.label, s.labelEn, "nav." + s.id, s.id === from)),
     // the videoclub's Inicio has no Reload button of its own
-    ...!readVideoclub() ? [] : [tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome")],
+    tile("menu-refresh", "refresh", "Recargar", "Reload", "refreshHome"),
     tile("menu-settings", "settings", "Ajustes", "Settings", "openSettings", false)
   ] };
   return shell(ctx, { section: "menu", body, root: { onBack: "nav." + from } });
 }
 
 // src/ui/hero.js
-var MAX_HERO2 = 5;
+var MAX_HERO = 5;
 var HERO_H = 480;
 var KIND_NAME = { movie: ["Pel\xEDcula", "Movie"], series: ["Serie", "Series"] };
 var LANG_NAME = { L: ["Latino", "Latin Spanish"], E: ["Castellano", "Castilian"], S: ["Subtitulado", "Subtitled"] };
@@ -4446,7 +4357,7 @@ function historySlides(data, kind) {
   if (!data || data.noMoods || !Array.isArray(data.rows)) return [];
   const seen = data.rows.find((r) => r.id === "seen");
   const want = kind === "m" ? "movie" : kind === "s" ? "series" : null;
-  return seen ? seen.items.filter((c) => c && c.backdrop && (!want || c.kind === want)).slice(0, MAX_HERO2) : [];
+  return seen ? seen.items.filter((c) => c && c.backdrop && (!want || c.kind === want)).slice(0, MAX_HERO) : [];
 }
 function heroSlides(data, kind) {
   const hist = historySlides(data, kind);
@@ -4471,7 +4382,7 @@ function heroSlides(data, kind) {
   let list13 = withPic(trendingOf(data));
   let curated = list13.length > 0;
   if (!curated) list13 = withPic((data && Array.isArray(data.fresh) ? data.fresh : []).filter((c) => !want || c.kind === want));
-  return list13.slice(0, MAX_HERO2).map((c, i) => {
+  return list13.slice(0, MAX_HERO).map((c, i) => {
     return {
       id: c.id,
       ref: c.ref,
@@ -4608,6 +4519,96 @@ function homeRows(data, kind, { focus, topH, moodsRow = false, keepSeen = false 
   return out;
 }
 
+// src/data/videoclub.js
+var REPO = "xuper-plugin/kino-plugin-latino";
+var KEY4 = "vc1";
+var AT_KEY = "vc1At";
+var STALE_MS = 3 * 60 * 60 * 1e3;
+var MAX_HERO2 = 6;
+var MAX_SHELF = 16;
+var MAX_SHELVES = 12;
+var MAX_COPY = 64e3;
+var mem = null;
+var getKino = () => globalThis.kino;
+var str = (v) => typeof v === "string" && v ? v : "";
+var list12 = (v) => Array.isArray(v) ? v : [];
+function card(c) {
+  if (!c || !str(c.id) || !str(c.ref) || !str(c.title) || !/^https:\/\//.test(str(c.poster)) || c.kind !== "movie" && c.kind !== "series") return null;
+  const year2 = /^\d{4}$/.test(String(c.year)) ? String(c.year) : "";
+  return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...year2 ? { year: year2 } : {}, ...str(c.genre) ? { genre: c.genre } : {} };
+}
+function cleanVideoclub(d) {
+  if (!d || d.v !== 1 || !Array.isArray(d.hero) || !Array.isArray(d.shelves)) return null;
+  const hero2 = d.hero.map((h) => {
+    const c = card(h && h.card);
+    return c && { card: c, sticker: str(h.sticker), stickerEn: str(h.stickerEn) || str(h.sticker) };
+  }).filter(Boolean).slice(0, MAX_HERO2);
+  const shelves = d.shelves.map((s) => s && /^[A-Za-z0-9_-]{1,40}$/.test(s.id) && str(s.title) ? {
+    id: s.id,
+    title: s.title,
+    titleEn: str(s.titleEn) || s.title,
+    ...str(s.tone) ? { tone: s.tone } : {},
+    ...s.numbered === true ? { numbered: true } : {},
+    items: list12(s.items).map(card).filter(Boolean).slice(0, MAX_SHELF)
+  } : null).filter((s) => s && s.items.length).slice(0, MAX_SHELVES);
+  if (!hero2.length && !shelves.length) return null;
+  return { v: 1, at: Number(d.at) || 0, hero: hero2, shelves };
+}
+function readVideoclub() {
+  if (mem) return mem;
+  try {
+    const t2 = getKino().storage.get(KEY4);
+    if (t2) mem = cleanVideoclub(JSON.parse(t2));
+  } catch {
+  }
+  return mem;
+}
+function videoclubStale(now = Date.now()) {
+  try {
+    if (!readVideoclub()) return true;
+    const at4 = Number(getKino().storage.get(AT_KEY)) || 0;
+    return now - at4 > STALE_MS || at4 > now;
+  } catch {
+    return false;
+  }
+}
+function copyOf(d) {
+  const cuts = [MAX_SHELF, 12, 8, 6, 4, 2, 1].map((n) => [n, d.shelves.length]);
+  for (let k = d.shelves.length - 1; k >= 0; k--) cuts.push([1, k]);
+  for (const [n, k] of cuts) {
+    const text6 = JSON.stringify({ ...d, shelves: d.shelves.slice(0, k).map((s) => ({ ...s, items: s.items.slice(0, n) })) });
+    if (text6.length <= MAX_COPY) return text6;
+  }
+  return "";
+}
+async function ensureVideoclub(budgetMs = SNAPSHOT_TIMEOUT_MS) {
+  const kino2 = getKino();
+  try {
+    const ms = Math.min(SNAPSHOT_TIMEOUT_MS, budgetMs);
+    const run = async () => {
+      const r = await kino2.fetch(snapshotUrl(REPO, "videoclub"), { timeoutMs: ms });
+      return r && r.ok ? cleanVideoclub(JSON.parse(await r.text())) : null;
+    };
+    const o = await within(kino2, run(), ms, null);
+    if (o.e) throw o.e;
+    const d = o.late ? null : o.v;
+    if (d) {
+      mem = d;
+      const text6 = copyOf(d);
+      if (text6) {
+        kino2.storage.set(KEY4, text6);
+        kino2.storage.set(AT_KEY, String(Date.now()));
+      }
+    }
+  } catch (e) {
+    try {
+      kino2.log("[latino]", "videoclub failed", e && (e.code || e.message) || "error");
+    } catch {
+    }
+  }
+  return readVideoclub();
+}
+
 // src/ui/videoclub.js
 var W = 426;
 var HERO_H2 = 392;
@@ -4682,7 +4683,7 @@ function page3(hero2, i, en) {
     ...h.sticker ? [sticker(k, h, en)] : [],
     { type: "Column", key: "vcWatchBox-" + k, crossAxisAlignment: "center", positioned: { left: 0, right: 0, bottom: 0 }, children: [
       { type: "Row", key: "vcWatch-" + k, background: "primary", radius: "full", padding: { x: 24, y: 12 }, onTap: watchAction(c), children: [
-        { type: "Text", key: "vcWatchT-" + k, style: "h5", bold: true, maxLines: 1, ...twin6(`\u25B6 Ver ${cut(c.title)} en latino`, `\u25B6 Watch ${cut(c.title)} in Latin Spanish`) }
+        { type: "Text", key: "vcWatchT-" + k, style: "h5", bold: true, maxLines: 1, ...c.latin === false ? twin6(`\u25B6 Ver ${cut(c.title)}`, `\u25B6 Watch ${cut(c.title)}`) : twin6(`\u25B6 Ver ${cut(c.title)} en latino`, `\u25B6 Watch ${cut(c.title)} in Latin Spanish`) }
       ] }
     ] }
   ] };
@@ -4728,6 +4729,8 @@ function shelf(c, s, lang) {
   const sign = art ? img2("vcSign-" + s.id, art[lang], lang ? s.titleEn : s.title, null, { w: 320, h: 48, fit: "contain", alignSelf: "start" }) : { type: "Text", key: "vcSign-" + s.id, style: "h4", bold: true, padding: { top: 8, bottom: 8, start: sp(16 + c.insets.left), end: 16 }, ...twin6(s.title, s.titleEn) };
   return { type: "Column", key: "vcShelf-" + s.id, crossAxisAlignment: "stretch", children: [
     sign,
+    // a shelf made of one of the home's rows opens the whole row
+    ...s.ref ? [{ type: "TextButton", key: "vcMore-" + s.id, alignSelf: "end", ...twin6("Ver m\xE1s", "See more", "labelText"), onPressed: { go: { browse: { ref: s.ref, title: s.title, titleEn: s.titleEn } } } }] : [],
     strip(c, "vc-" + s.id, s.items, s.numbered),
     img2("vcWood-" + s.id, VC_WOOD16, "", null, { h: 32 })
   ] };
@@ -4735,14 +4738,14 @@ function shelf(c, s, lang) {
 function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const rows3 = data ? data.rows : [];
   const have = new Set(vc.shelves.map((s) => s.id));
-  const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, items: r.items.filter((x) => x.poster) });
+  const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, ...r.ref ? { ref: r.ref } : {}, items: r.items.filter((x) => x.poster && !x.adult) });
   const seen = rows3.filter((r) => r.id === "seen").map(own);
-  const left = rows3.filter((r) => r.id !== "seen" && !have.has(SAME[r.id])).map(own);
+  const left = rows3.filter((r) => r.id !== "seen" && !have.has(r.id) && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
   const per = Math.min(max, Math.floor(boxes / all.length));
   return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
 }
-function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
+function videoclubBody(ctx, vc, data, { pin = false, tail = [], blank } = {}) {
   const c = caps(ctx);
   const lang = ctx && ctx.lang === "en" ? 1 : 0;
   const padded = (key, children) => ({
@@ -4762,73 +4765,16 @@ function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
     // the counter waited behind a hundred posters.
     { type: "ListView", key: "home-scroll", positioned: FILL2, gap: 4, items: [
       centred(neon(c, lang)),
-      centred(counter(vc.hero, lang === 1)),
-      ...pin || tail.length ? [padded("vcNotes", [...pin ? [pinRow()] : [], ...tail])] : [],
-      padded("vcDiceBox", [dice()]),
-      ...shelvesOf(vc, data).map((s) => shelf(c, s, lang)),
-      ...data ? [padded("homeRows", [moodsNode()])] : [],
+      ...blank ? blank({ centred, padded, dice }) : [
+        centred(counter(vc.hero, lang === 1)),
+        ...pin || tail.length ? [padded("vcNotes", [...pin ? [pinRow()] : [], ...tail])] : [],
+        padded("vcDiceBox", [dice()]),
+        ...shelvesOf(vc, data).map((s) => shelf(c, s, lang)),
+        ...data ? [padded("homeRows", [moodsNode()])] : []
+      ],
       { type: "Spacer", key: "homeEnd", h: snap(c.insets.bottom + 16) }
     ] }
   ];
-}
-
-// src/ui/home.js
-var HOME_TICK = "homeTick";
-var HOME_RETRY = "homeRetry";
-var PIN_YES = "pinYes";
-var PIN_NO = "pinNo";
-var pinned = () => {
-  try {
-    return !!globalThis.kino.storage.get("pin1");
-  } catch {
-    return true;
-  }
-};
-var askVideoclub = (ctx) => {
-  const s = ctx && ctx.state || {};
-  return !s.vcTried && !s.homeFailed && videoclubStale();
-};
-var LOAD_MS = 1e3;
-var gen = (state) => {
-  const n = Math.trunc(Number(state && state.homeGen));
-  return Number.isFinite(n) && n > 0 ? n : 0;
-};
-var homeTickEvent = (state) => gen(state) > 0 ? `${HOME_TICK}.${gen(state)}` : HOME_TICK;
-var isHomeTick = (name12) => /^homeTick(\.\d+)?$/.test(String(name12));
-var nextHomeGen = (state) => gen(state) + 1;
-var loadRoot = (state, waiting = false) => state && state.homeLoad || waiting ? { every: { ms: LOAD_MS, event: homeTickEvent(state) } } : {};
-var railSkeleton2 = (n) => ({ type: "Column", key: "skel" + n, gap: 8, children: [
-  { type: "Skeleton", key: `skelT${n}`, shape: "line", width: 120 },
-  { type: "Row", key: `skelR${n}`, gap: 12, children: [1, 2, 3].map((i) => ({ type: "Skeleton", key: `sk${n}c${i}`, shape: "card", flex: 1 })) }
-] });
-var sectionRoot = (state, section2, waiting = false) => ({ ...loadRoot(state, waiting), ...section2 === "home" ? {} : { onBack: "nav.home" } });
-function homeView(ctx, data, { section: section2 = "home", kind } = {}) {
-  const c = caps(ctx);
-  const state = ctx && ctx.state || {};
-  const side = { top: 0, bottom: 0, start: sp(16 + c.insets.left), end: sp(16 + c.insets.right) };
-  const slides = data ? heroSlides(data, kind) : [];
-  const failed = !data && state.homeFailed === true;
-  const head = slides.length ? heroView(ctx, slides) : data || failed ? { type: "Spacer", key: "heroGap", h: snap(c.insets.top + 56) } : heroSkeleton2();
-  const rows3 = [...data ? homeRows(data, kind) : failed ? [{
-    type: "MaterialBanner",
-    key: "loadFailed",
-    role: "error",
-    text: "No pudimos cargar el cat\xE1logo.",
-    textEn: "We could not load the catalog.",
-    action: { label: "Reintentar", labelEn: "Retry", onTap: HOME_RETRY }
-  }] : [railSkeleton2(1), railSkeleton2(2)]];
-  const body = { type: "SingleChildScrollView", key: "home-scroll", ...c.immersive || ctx && ctx.device === "tv" ? { positioned: { top: 0, left: 0, right: 0, bottom: 0 } } : { flex: 1 }, children: [
-    head,
-    { type: "Column", key: "homeRows", gap: 24, padding: side, crossAxisAlignment: "stretch", children: rows3 },
-    { type: "Spacer", key: "homeEnd", h: snap(c.insets.bottom + 16) }
-  ] };
-  const inicio = section2 === "home" && !(ctx && ctx.device === "tv");
-  const vc = inicio ? readVideoclub() : null;
-  const ask = inicio && askVideoclub(ctx);
-  const root = sectionRoot(state, section2, !data && !failed || ask);
-  if (!vc) return shell(ctx, { section: section2, body, root, inset: false });
-  const scene = videoclubBody(ctx, vc, data, { pin: !ask && !state.homeLoad && !pinned(), tail: failed ? rows3 : [] });
-  return shell(ctx, { section: section2, body: c.immersive ? scene : { type: "Stack", key: "vcScene", flex: 1, children: scene }, root, inset: false, bare: true });
 }
 
 // src/ui/artTv.js
@@ -4854,7 +4800,7 @@ var label2 = (key, es, en, extra) => ({ type: "Text", key, style: "label", bold:
 var cut2 = (s) => s.length > 80 ? s.slice(0, 79) + "\u2026" : s;
 var open = (key, go) => ({ ui: [{ focus: key }], go });
 var titleGo4 = (c) => ({ title: { ref: c.ref, kind: c.kind, id: c.id, title: c.title } });
-function about(data, c, latin = true) {
+function about(data, c, latin = c.latin !== false) {
   const l = lineOf(data, c);
   const [kind, kindEn] = c.kind === "series" ? ["Serie", "Series"] : ["Pel\xEDcula", "Movie"];
   const join = (...x) => x.filter(Boolean).join(" \xB7 ");
@@ -4898,6 +4844,13 @@ function sticker2(h, en) {
     children: [label2("tvVcStickerT", h.sticker, h.stickerEn)]
   };
 }
+var tvDice = (more) => ({ type: "Stack", key: "tvVcDice", radius: "large", positioned: at2(SIDE, 274, 290, 66), onTap: { ui: [{ focus: "tvVcDice" }], event: "dice" }, ...more, children: [
+  img3("tvVcDiceFrame", TV_FRAME, "", "290:66"),
+  { type: "Column", key: "tvVcDiceText", positioned: { left: pct2(62, 290), right: 8, top: pct2(12, 66) }, children: [
+    label2("tvVcDiceT", "\xBFNo sabes qu\xE9 ver?", "Not sure what to watch?"),
+    { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin7("Te escogemos una al azar", "We pick one at random") }
+  ] }
+] });
 function entry(c, data, hero2, en, anime) {
   const [first, ...rest] = hero2;
   const lead = about(data, first.card);
@@ -4922,15 +4875,9 @@ function entry(c, data, hero2, en, anime) {
       autofocus: true,
       onTap: open("tvVcWatch", watchAction(first.card).go),
       focusData: lead.focusData,
-      children: [label2("tvVcWatchT", "\u25B6\uFE0E Ver en latino", "\u25B6\uFE0E Watch in Spanish")]
+      children: [first.card.latin === false ? label2("tvVcWatchT", "\u25B6\uFE0E Ver ahora", "\u25B6\uFE0E Watch now") : label2("tvVcWatchT", "\u25B6\uFE0E Ver en latino", "\u25B6\uFE0E Watch in Spanish")]
     },
-    { type: "Stack", key: "tvVcDice", radius: "large", positioned: at2(SIDE, 274, 290, 66), onTap: { ui: [{ focus: "tvVcDice" }], event: "dice" }, focusData: lead.focusData, children: [
-      img3("tvVcDiceFrame", TV_FRAME, "", "290:66"),
-      { type: "Column", key: "tvVcDiceText", positioned: { left: pct2(62, 290), right: 8, top: pct2(12, 66) }, children: [
-        label2("tvVcDiceT", "\xBFNo sabes qu\xE9 ver?", "Not sure what to watch?"),
-        { type: "Text", key: "tvVcDiceS", style: "p", color: "muted", maxLines: 1, ...twin7("Te escogemos una al azar", "We pick one at random") }
-      ] }
-    ] },
+    tvDice({ focusData: lead.focusData }),
     img3("tvVcWood", VC_WOOD16, "", null, { h: 32, positioned: at2(372, 340, W2 - 372, 32) }),
     img3("tvVcGlow", VC_BOX_GLOW, "", "272:344", { positioned: at2(486, 57, 248, 314) }),
     // a real Row (in a Stack placed by hand they count as one stop); weights 4 and 7 give the drawing's 108 and 186 dp
@@ -4953,12 +4900,24 @@ function shelf2(data, s, lang, latin) {
   const art = VC_SIGNS[s.id], key = "tvVc-" + s.id;
   const sign = art ? { type: "Row", key: key + "-sign", padding: { start: SIDE - 16 }, children: [img3(key + "-signArt", art[lang], lang ? s.titleEn : s.title, null, { w: 320, h: 48, fit: "contain" })] } : { type: "Text", key: key + "-sign", style: "h4", bold: true, padding: { top: 8, bottom: 8, start: SIDE }, ...twin7(s.title, s.titleEn) };
   const cells = s.items.map((it, i) => {
-    const b = box(`${key}-${it.id}`, it, about(data, it, latin), { h: 160 });
+    const b = box(`${key}-${it.id}`, it, about(data, it, latin && it.latin !== false), { h: 160 });
     if (!s.numbered || !VC_NUMBERS[i]) return b;
     return { type: "Stack", key: b.key + "-c", children: [
       { type: "Column", key: b.key + "-p", padding: { top: 8, end: 8 }, children: [b] },
       img3(b.key + "-n", VC_NUMBERS[i], String(i + 1), "1:1", { positioned: { top: 0, right: 0, width: 32, height: 32 } })
     ] };
+  });
+  if (s.ref) cells.push({
+    type: "Row",
+    key: key + "-more",
+    w: 120,
+    h: 160,
+    radius: "medium",
+    background: "surfaceVariant",
+    justify: "center",
+    crossAxisAlignment: "center",
+    onTap: open(key + "-more", { browse: { ref: s.ref, title: s.title, titleEn: s.titleEn } }),
+    children: [label2(key + "-moreT", "Ver m\xE1s", "See more")]
   });
   return [sign, strip2(key, s.numbered ? 0 : 8, cells, { end: SIDE }), img3(key + "-wood", VC_WOOD16, "", null, { h: 32 })];
 }
@@ -4980,15 +4939,15 @@ var moods = () => [
     };
   }), { end: SIDE })
 ];
-function videoclubTvView(ctx, vc, data, { ask = false } = {}) {
+function videoclubTvView(ctx, vc, data, { ask = false, blank, root } = {}) {
   const c = caps(ctx);
   const state = ctx && ctx.state || {};
   const lang = ctx && ctx.lang === "en" ? 1 : 0;
-  const mine = new Set(vc.shelves.map((s) => s.id));
-  const shelves = shelvesOf(vc, data, { max: SHELF_MAX2, boxes: BOXES2 });
+  const mine = new Set(vc ? vc.shelves.map((s) => s.id) : []);
+  const shelves = vc ? shelvesOf(vc, data, { max: SHELF_MAX2, boxes: BOXES2 }) : [];
   const anime = shelves.find((s) => s.id === "anime");
   const failed = !data && state.homeFailed === true;
-  const view = { type: "SingleChildScrollView", key: "tvVcHome", gap: 0, positioned: FILL3, children: [
+  const view = { type: "SingleChildScrollView", key: "tvVcHome", gap: 0, positioned: FILL3, children: blank ? blank(bar2(c)) : [
     entry(c, data, vc.hero, lang === 1, anime ? `tvVc-anime-${anime.items[0].id}` : null),
     ...shelves.flatMap((s) => shelf2(data, s, lang, mine.has(s.id))),
     ...data ? moods() : [],
@@ -5002,11 +4961,187 @@ function videoclubTvView(ctx, vc, data, { ask = false } = {}) {
     }] : [],
     { type: "Spacer", key: "tvVcEnd", h: 24 }
   ] };
-  return { type: "Scaffold", ...c.immersive ? { immersive: true } : {}, ...sectionRoot(state, "home", !data && !failed || ask), body: { type: "Stack", key: "cine", children: [
+  return { type: "Scaffold", ...c.immersive ? { immersive: true } : {}, ...blank ? root : sectionRoot(state, "home", !data && !failed || ask), body: { type: "Stack", key: "cine", children: [
     img3("tvVcWall", TV_WALL, "", "16:9", { positioned: FILL3 }),
     img3("tvVcLamps", TV_LAMPS, "", "16:9", { positioned: FILL3 }),
     view
   ] } };
+}
+
+// src/ui/videoclubRows.js
+var MIN_HERO = 4;
+var MAX_HERO3 = 6;
+var page4 = (card3) => ({ card: card3, sticker: "", stickerEn: "" });
+function boxOf(data, c) {
+  const poster = c && (c.poster || c.backdrop);
+  if (!poster || c.adult) return null;
+  const genre = data.genre && data.genre[c.id];
+  const lang = data.lang && data.lang[c.id];
+  return {
+    id: c.id,
+    ref: c.ref,
+    title: c.title,
+    kind: c.kind,
+    poster,
+    ...c.year ? { year: String(c.year) } : {},
+    ...genre ? { genre } : {},
+    ...String(lang || "").includes("L") ? {} : { latin: false }
+  };
+}
+function videoclubFromRows(data) {
+  if (!data || !Array.isArray(data.rows)) return null;
+  const taken = /* @__PURE__ */ new Set();
+  const shelves = data.rows.filter((r) => r.id !== "seen").map((r) => {
+    const id12 = SAME[r.id] && !taken.has(SAME[r.id]) ? SAME[r.id] : r.id;
+    taken.add(id12);
+    const top = id12 === "alquiladas";
+    return {
+      id: id12,
+      title: top ? "Las m\xE1s vistas" : r.title,
+      titleEn: top ? "Most watched" : r.titleEn || r.title,
+      ...top ? { numbered: true } : {},
+      ...r.ref ? { ref: r.ref } : {},
+      items: r.items.map((c) => boxOf(data, c)).filter(Boolean)
+    };
+  }).filter((s) => s.items.length);
+  const byId = new Map([...data.fresh || [], ...data.rows.flatMap((r) => r.items)].map((c) => [c.id, c]));
+  let hero2 = heroSlides(data).map((s) => boxOf(data, byId.get(s.id))).filter(Boolean);
+  if (!hero2.length) hero2 = [...shelves[0] ? shelves[0].items : [], ...data.rows.flatMap((r) => r.items.map((c) => boxOf(data, c)).filter(Boolean))].slice(0, 1);
+  return hero2.length ? { v: 1, at: data.at, hero: hero2.slice(0, MAX_HERO3).map(page4), shelves } : null;
+}
+function videoclubDesign(data) {
+  const file = readVideoclub();
+  if (file && file.hero.length >= MIN_HERO) return file;
+  const rows3 = videoclubFromRows(data);
+  if (!file) return rows3;
+  const hero2 = new Map(file.hero.map((h) => [h.card.id, h]));
+  for (const h of [...rows3 ? rows3.hero : [], ...file.shelves.flatMap((s) => s.items).map(page4)]) if (hero2.size < MIN_HERO && !hero2.has(h.card.id)) hero2.set(h.card.id, h);
+  return hero2.size ? { ...file, hero: [...hero2.values()] } : rows3;
+}
+
+// src/ui/videoclubHome.js
+var RETRY_MS = 3 * 60 * 1e3;
+var SHELVES = [1, 2, 3];
+var SORRY = ["No pudimos cargar el cat\xE1logo.", "We could not load the catalog."];
+var pinned = () => {
+  try {
+    return !!globalThis.kino.storage.get("pin1");
+  } catch {
+    return true;
+  }
+};
+var banner = () => ({ type: "MaterialBanner", key: "loadFailed", role: "error", text: SORRY[0], textEn: SORRY[1], action: { label: "Reintentar", labelEn: "Retry", onTap: HOME_RETRY } });
+var grey = (key, w, h, extra) => ({ type: "Skeleton", key, shape: "block", w, h, ...extra });
+var line = (key, w) => ({ type: "Skeleton", key, shape: "line", w });
+var failedRoot = (state) => state.homeLoad ? loadRoot(state) : { every: { ms: RETRY_MS, event: HOME_RETRY } };
+var phoneBlank = (c, loading) => ({ centred, padded, dice: dice2 }) => {
+  const counter2 = centred({ type: "Stack", key: "vcHero", fill: true, alignSelf: "center", maxWidth: { medium: 480, expanded: 480 }, children: [
+    img3("vcHeroBox", VC_CLEAR, "", "426:392"),
+    img3("vcHeroWood", VC_WOOD20, "", null, { h: 64, positioned: { left: 0, right: 0, top: "79%" } }),
+    ...loading ? [grey("vcHeroSkel", 200, 320, { positioned: { left: "26%", top: "1%", width: "48%", height: "78%" } })] : []
+  ] });
+  if (!loading) return [padded("vcNotes", [banner()]), counter2];
+  return [counter2, padded("vcDiceBox", [dice2()]), ...SHELVES.map((i) => ({ type: "Column", key: "vcSkel-" + i, gap: 8, crossAxisAlignment: "stretch", children: [
+    { type: "Row", key: `vcSkel-${i}-sign`, padding: { start: sp(16 + c.insets.left) }, children: [line(`vcSkel-${i}-t`, 160)] },
+    { type: "Row", key: `vcSkel-${i}-row`, gap: 8, padding: { start: sp(16 + c.insets.left), end: 16 }, children: [1, 2, 3].map((n) => grey(`vcSkel-${i}-${n}`, 96, 160)) },
+    img3(`vcSkel-${i}-wood`, VC_WOOD16, "", null, { h: 32 })
+  ] }))];
+};
+var tvBlank = (en, loading) => (bar3) => [
+  { type: "Stack", key: "tvVcEntry", children: [
+    img3("tvVcEntryBox", VC_CLEAR, "", `${W2}:${H}`),
+    img3("tvVcNeon", TV_NEON, "Latino", "240:96", { positioned: at2(24, 0, 240, 96) }),
+    img3("tvVcNeonLine", TV_NEON_LINE[en ? 1 : 0], en ? "Video store, open 24 hours" : "Videoclub, abierto 24 horas", "330:66", { positioned: at2(50, 84, 330, 66) }),
+    ...loading ? [tvDice({ autofocus: true }), ...[0, 1, 2, 3].map((n) => grey("tvVcHeroSkel-" + n, 120, 200, { positioned: at2(410 + n * 134, 130, 120, 210) }))] : [{ type: "Column", key: "loadFailed", gap: 12, positioned: { left: `${SIDE * 100 / W2}%`, top: "50%" }, children: [
+      { type: "Text", key: "tvVcSorry", style: "h4", bold: true, text: SORRY[0], textEn: SORRY[1] },
+      {
+        type: "Row",
+        key: "tvVcRetry",
+        alignSelf: "start",
+        radius: "full",
+        background: "primary",
+        padding: { x: 24, y: 12 },
+        autofocus: true,
+        onTap: HOME_RETRY,
+        children: [{ type: "Text", key: "tvVcRetryT", style: "label", bold: true, text: "Reintentar", textEn: "Retry" }]
+      }
+    ] }],
+    img3("tvVcWood", VC_WOOD16, "", null, { h: 32, positioned: at2(372, 340, W2 - 372, 32) }),
+    bar3
+  ] },
+  ...loading ? SHELVES.flatMap((i) => [
+    { type: "Row", key: `tvVcSkel-${i}-sign`, padding: { start: SIDE }, children: [line(`tvVcSkel-${i}-t`, 240)] },
+    { type: "Row", key: "tvVcSkel-" + i, gap: 8, padding: { start: SIDE, end: SIDE }, children: [1, 2, 3, 4, 5, 6].map((n) => grey(`tvVcSkel-${i}-${n}`, 120, 160)) },
+    img3(`tvVcSkel-${i}-wood`, VC_WOOD16, "", null, { h: 32 })
+  ]) : []
+];
+var phonePage = (ctx, c, root, scene) => shell(ctx, { section: "home", body: c.immersive ? scene : { type: "Stack", key: "vcScene", flex: 1, children: scene }, root, inset: false, bare: true });
+function blankPage(ctx, loading, root) {
+  const c = caps(ctx);
+  if (ctx && ctx.device === "tv") return videoclubTvView(ctx, null, null, { blank: tvBlank(ctx.lang === "en", loading), root });
+  return phonePage(ctx, c, root, videoclubBody(ctx, null, null, { blank: phoneBlank(c, loading) }));
+}
+function videoclubHome(ctx, data) {
+  const c = caps(ctx);
+  const state = ctx && ctx.state || {};
+  const failed = !data && state.homeFailed === true;
+  const ask = askVideoclub(ctx);
+  const vc = videoclubDesign(data);
+  if (!vc) {
+    const loading = !!state.homeLoad || ask || !data && !failed;
+    return blankPage(ctx, loading, loading ? sectionRoot(state, "home", true) : failedRoot(state));
+  }
+  if (ctx && ctx.device === "tv") return videoclubTvView(ctx, vc, data, { ask });
+  const scene = videoclubBody(ctx, vc, data, { pin: !ask && !state.homeLoad && !pinned(), tail: failed ? [banner()] : [] });
+  return phonePage(ctx, c, sectionRoot(state, "home", !data && !failed || ask), scene);
+}
+var videoclubFailed = (ctx) => blankPage(ctx, false, failedRoot(ctx && ctx.state || {}));
+
+// src/ui/home.js
+var HOME_TICK = "homeTick";
+var HOME_RETRY = "homeRetry";
+var PIN_YES = "pinYes";
+var PIN_NO = "pinNo";
+var askVideoclub = (ctx) => {
+  const s = ctx && ctx.state || {};
+  return !s.vcTried && !s.homeFailed && videoclubStale();
+};
+var LOAD_MS = 1e3;
+var gen = (state) => {
+  const n = Math.trunc(Number(state && state.homeGen));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+var homeTickEvent = (state) => gen(state) > 0 ? `${HOME_TICK}.${gen(state)}` : HOME_TICK;
+var isHomeTick = (name12) => /^homeTick(\.\d+)?$/.test(String(name12));
+var nextHomeGen = (state) => gen(state) + 1;
+var loadRoot = (state, waiting = false) => state && state.homeLoad || waiting ? { every: { ms: LOAD_MS, event: homeTickEvent(state) } } : {};
+var railSkeleton2 = (n) => ({ type: "Column", key: "skel" + n, gap: 8, children: [
+  { type: "Skeleton", key: `skelT${n}`, shape: "line", width: 120 },
+  { type: "Row", key: `skelR${n}`, gap: 12, children: [1, 2, 3].map((i) => ({ type: "Skeleton", key: `sk${n}c${i}`, shape: "card", flex: 1 })) }
+] });
+var sectionRoot = (state, section2, waiting = false) => ({ ...loadRoot(state, waiting), ...section2 === "home" ? {} : { onBack: "nav.home" } });
+function homeView(ctx, data, { section: section2 = "home", kind } = {}) {
+  if (section2 === "home") return videoclubHome(ctx, data);
+  const c = caps(ctx);
+  const state = ctx && ctx.state || {};
+  const side = { top: 0, bottom: 0, start: sp(16 + c.insets.left), end: sp(16 + c.insets.right) };
+  const slides = data ? heroSlides(data, kind) : [];
+  const failed = !data && state.homeFailed === true;
+  const head = slides.length ? heroView(ctx, slides) : data || failed ? { type: "Spacer", key: "heroGap", h: snap(c.insets.top + 56) } : heroSkeleton2();
+  const rows3 = [...data ? homeRows(data, kind) : failed ? [{
+    type: "MaterialBanner",
+    key: "loadFailed",
+    role: "error",
+    text: "No pudimos cargar el cat\xE1logo.",
+    textEn: "We could not load the catalog.",
+    action: { label: "Reintentar", labelEn: "Retry", onTap: HOME_RETRY }
+  }] : [railSkeleton2(1), railSkeleton2(2)]];
+  const body = { type: "SingleChildScrollView", key: "home-scroll", ...c.immersive || ctx && ctx.device === "tv" ? { positioned: { top: 0, left: 0, right: 0, bottom: 0 } } : { flex: 1 }, children: [
+    head,
+    { type: "Column", key: "homeRows", gap: 24, padding: side, crossAxisAlignment: "stretch", children: rows3 },
+    { type: "Spacer", key: "homeEnd", h: snap(c.insets.bottom + 16) }
+  ] };
+  return shell(ctx, { section: section2, body, root: sectionRoot(state, section2, !data && !failed), inset: false });
 }
 
 // src/ui/tv.js
@@ -5030,10 +5165,7 @@ function focusDataOf(data, card3, withLogo = false) {
   };
 }
 function tvHomeView(ctx, data, { section: section2 = "home", kind } = {}) {
-  const inicio = section2 === "home";
-  const vc = inicio ? readVideoclub() : null;
-  const ask = inicio && askVideoclub(ctx);
-  if (vc) return videoclubTvView(ctx, vc, data, { ask });
+  if (section2 === "home") return videoclubHome(ctx, data);
   if (!data) return homeView(ctx, data, { section: section2, kind });
   const c = caps(ctx);
   const fd = c.focusDetails;
@@ -5078,7 +5210,7 @@ function tvHomeView(ctx, data, { section: section2 = "home", kind } = {}) {
     positioned: { top: INFO_H, left: 0, right: 0, bottom: 0 },
     children: rows3
   };
-  return shell(ctx, { section: section2, body: [info, list13], back, root: sectionRoot(ctx && ctx.state, section2, ask), inset: false });
+  return shell(ctx, { section: section2, body: [info, list13], back, root: sectionRoot(ctx && ctx.state, section2), inset: false });
 }
 
 // src/ui/section.js
@@ -5150,7 +5282,6 @@ var TABS2 = [["inicio", "home"], ["peliculas", "m"], ["series", "s"]];
 var ROWS_MAX = 10;
 var ITEMS_MAX = 12;
 var FRESH_MAX = 8;
-var KEEP_TTL_MS = 7 * 24 * 3600 * 1e3;
 var LIVE_MIN_MS = 3e3;
 var limits = { maxBytes: 9e4, loadMs: 17e3 };
 var OLD_STD_KEYS = ["browse1:inicio", "browse1:peliculas", "browse1:series", "browseTab"];
@@ -5282,8 +5413,8 @@ async function loadHome({ force = false } = {}) {
     if (got[i] || partOf(TABS2[i][1]) || left < LIVE_MIN_MS) continue;
     try {
       const o = await within(kino2, sectionPage(kino2, readSettings(kino2), TABS2[i][0], { untilMs: until }), left, null);
-      const page4 = o.e || o.late ? null : o.v;
-      got[i] = page4 && page4.rows && page4.rows.length ? page4.rows : null;
+      const page5 = o.e || o.late ? null : o.v;
+      got[i] = page5 && page5.rows && page5.rows.length ? page5.rows : null;
     } catch (e) {
       try {
         kino2.log("[latino]", "home live", e && e.code || "error");
@@ -5314,7 +5445,7 @@ function keep(data) {
     }
     if (utf8(text6) <= limits.maxBytes) {
       for (const k of OLD_STD_KEYS) kino2.storage.remove(k);
-      kino2.storage.set(KEY5, text6, { ttlMs: KEEP_TTL_MS });
+      kino2.storage.set(KEY5, text6);
     }
   } catch {
   }
@@ -5776,7 +5907,7 @@ var PROBE_MS = 2500;
 var PHASE_MS2 = 6e3;
 var TITLE_MAX = 60;
 var inflight = /* @__PURE__ */ new Map();
-var line = (m) => ({ type: "text", text: m.es, textEn: m.en });
+var line2 = (m) => ({ type: "text", text: m.es, textEn: m.en });
 async function seasonEpisodes(kino2, id12, season, untilMs) {
   const s = await tmdb(kino2, `/tv/${id12}/season/${season}`, { language: "es-MX" }, { untilMs });
   return s && Array.isArray(s.episodes) ? s.episodes : null;
@@ -5813,9 +5944,9 @@ function lookup(kino2, id12, season, episode, untilMs) {
 }
 function availabilityLine(r) {
   const spanish = [...new Set(r.embeds.filter((e) => e.lang === "lat" || e.lang === "esp").map((e) => e.source))];
-  if (spanish.length) return line(both("nextSpanish", { v: spanish.map(siteLabel).join(", ") }));
-  if (r.embeds.length) return line(both("nextSubOnly"));
-  return r.failed.length || !r.answered.length ? null : line(both("nextNone"));
+  if (spanish.length) return line2(both("nextSpanish", { v: spanish.map(siteLabel).join(", ") }));
+  if (r.embeds.length) return line2(both("nextSubOnly"));
+  return r.failed.length || !r.answered.length ? null : line2(both("nextNone"));
 }
 var why = (kino2, reason) => {
   try {
@@ -5840,11 +5971,11 @@ async function nextStrip(kino2, ctx, { untilMs = Date.now() + 6e3, probeMs = PRO
       why(kino2, "no_season_data");
       return [];
     }
-    if (next.end) return [line(both("nextEnd", { s: next.end }))];
+    if (next.end) return [line2(both("nextEnd", { s: next.end }))];
     const num = next.ep.episode_number;
-    const head = line(both(next.nextSeason ? "nextSeason" : "nextEp", { s: next.season, e: num, tail: tailOf(next.ep) }));
+    const head = line2(both(next.nextSeason ? "nextSeason" : "nextEp", { s: next.season, e: num, tail: tailOf(next.ep) }));
     const r = await within(kino2, lookup(kino2, at4.id, next.season, num, untilMs), Math.max(0, Math.min(probeMs, untilMs - Date.now())), null);
-    if (r.late) return [head, line(both("nextChecking"))];
+    if (r.late) return [head, line2(both("nextChecking"))];
     if (r.e || !r.v) {
       why(kino2, "lookup_" + (r.e && r.e.code || "failed"));
       return [head];
@@ -6284,8 +6415,17 @@ async function screen(ctx) {
   const data = readHome();
   const st = c.state || {};
   const stale = data && !st.homeLoad && !st.homeFailed && homeStale();
-  const tree = sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section2);
-  return section2 === "home" ? tgDecorate(tree, c) : tree;
+  const draw = () => sectionTree(stale ? { ...c, state: { ...st, homeLoad: true } } : c, data, section2);
+  if (section2 !== "home") return draw();
+  try {
+    return tgDecorate(draw(), c);
+  } catch (err) {
+    try {
+      getKino3().log("[latino]", "home view failed", err && (err.code || err.message) || "error");
+    } catch {
+    }
+    return videoclubFailed(c);
+  }
 }
 function navigate(ev, section2) {
   const state = ev && ev.state || {};
@@ -6310,7 +6450,7 @@ async function screenEvent(ev) {
         return screenEvent({ ...e, name: "open", tgAfterPaywall: true });
       case "open":
         if (!isSupporter()) return { state: {}, ...welcomeShows(e) ? { focus: "pwEnter" } : {} };
-        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false } }, e, { id: "latino", kino: getKino3(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
+        return tgOpen({ state: { homeLoad: homeStale(), homeFailed: false, vcTried: false } }, e, { id: "latino", kino: getKino3(), allowWelcome: !e.tgAfterPaywall && tgPlainHome(e) });
       case HOME_TICK: {
         let extra = null;
         const w = {};
@@ -6336,9 +6476,11 @@ async function screenEvent(ev) {
         }
       }
       case "dice": {
-        const vc = readVideoclub();
-        const pool = vc ? [...new Map(vc.shelves.flatMap((s) => s.items).map((c2) => [c2.id, c2])).values()].filter((c2) => c2.id !== state.dice) : [];
-        if (!pool.length) return {};
+        const data = readHome();
+        const vc = videoclubDesign(data);
+        const shelves = !vc ? [] : vc.shelves.length ? vc.shelves : shelvesOf(vc, data);
+        const pool = [...new Map(shelves.flatMap((s) => s.items).map((c2) => [c2.id, c2])).values()].filter((c2) => c2.id !== state.dice);
+        if (!pool.length) return { toast: { text: "A\xFAn estamos acomodando los estantes", textEn: "Still stocking the shelves", role: "info" } };
         const c = pool[Math.floor(Math.random() * pool.length)];
         return { state: { dice: c.id }, go: { title: { ref: c.ref, kind: c.kind, id: c.id, title: c.title } } };
       }

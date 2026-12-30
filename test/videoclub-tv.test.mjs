@@ -111,16 +111,17 @@ test("no Telegram button on a TV, still on the phone", () => {
   assert.equal(tgDecorate(tree, ctx("phone", CAPS, { tg })).floatingActionButton.key, "tgFab");
 });
 
-test("the file is asked for from the TV; without it the TV's home is today's; the menu has Reload", async () => {
+test("the file is asked for from the TV; without it the page is the videoclub from the rows; the menu has Reload", async () => {
   use(null);
   const t = draw();
-  assert.ok(find(t, "tvRows") && !find(t, "tvVcHome"));
+  assert.ok(find(t, "tvVcHome") && !find(t, "tvRows"));
+  assert.ok(!find(t, "tvVc-terror-row"));
   assert.equal(t.every.event, "homeTick");
   assert.ok(!draw({ vcTried: true }).every);
   use(file());
   assert.equal((await plugin.screenEvent({ name: "homeTick", state: {}, device: "tv" })).state.vcTried, true);
   clearTreeCache();
-  assert.ok(find(draw(), "tvVcHome"));
+  assert.ok(find(draw(), "tvVc-terror-row"));
   assert.ok(find(menuView(ctx("tv", CAPS)), "menu-refresh"));
 });
 

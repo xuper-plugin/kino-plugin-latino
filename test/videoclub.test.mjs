@@ -46,9 +46,8 @@ test("cleaning: only what is drawn, cards that open, the thresholds", () => {
   assert.equal(d.shelves[0].items.length, 16);
   assert.deepEqual(Object.keys(d.shelves[0].items[0]).sort(), ["genre", "id", "kind", "poster", "ref", "title", "year"]);
   assert.equal(cleanVideoclub(file({ v: 2 })), null);
-  assert.equal(cleanVideoclub(file({ hero: file().hero.slice(0, 3) })), null, "3 in the hero");
-  assert.equal(cleanVideoclub(file({ shelves: [...file().shelves.slice(0, 4), shelf("corea", 5)] })), null, "4 shelves of 6");
-  assert.equal(cleanVideoclub(file({ shelves: [...file().shelves.slice(0, 5), shelf("corea", 5)] })).shelves.length, 5);
+  assert.equal(cleanVideoclub(file({ hero: file().hero.slice(0, 3) })).hero.length, 3, "a thin file is kept");
+  assert.equal(cleanVideoclub(file({ shelves: [...file().shelves.slice(0, 4), shelf("corea", 5), shelf("risa", 0)] })).shelves.length, 5, "an empty shelf is not");
   const bad = file();
   bad.hero[0].card.poster = "http://no.test/x.jpg";
   assert.equal(cleanVideoclub(bad).hero.length, 5);
@@ -142,7 +141,7 @@ test("the dice: a title of the shelves, never the same twice in a row", async ()
     last = r.go.title.id;
   }
   clearVideoclub(); use(null);
-  assert.deepEqual(await plugin.screenEvent({ name: "dice", state: {} }), {});
+  assert.ok((await plugin.screenEvent({ name: "dice", state: {} })).toast, "nothing to pick from: it says so");
 });
 
 test("the pin invite: once, after the loads, never on a TV", async () => {
@@ -156,20 +155,18 @@ test("the pin invite: once, after the loads, never on a TV", async () => {
   assert.ok(!find(home(), "home-pin"));
 });
 
-test("without the file the screen is the one of today", async () => {
+test("without the file the page is the videoclub from the rows; the menu has Reload", async () => {
   use(null);
   const phone = home(), tv = home(ctx("tv", ON));
-  assert.ok(find(phone, "menuPill") && !find(phone, "vcNeon"));
+  assert.ok(find(phone, "vcNeon") && !find(phone, "menuPill"));
   assert.equal(phone.every.event, "homeTick", "the file is asked for");
   assert.ok(!home(ctx("phone", ON, { vcTried: true })).every, "once");
   const r = await plugin.screenEvent({ name: "homeTick", state: {}, device: "phone" });
   assert.equal(r.state.vcTried, true);
-  const tiles = () => nodes(menuView(ctx("phone", ON))).map((n) => n.key);
-  assert.ok(!tiles().includes("menu-refresh"));
+  assert.ok(nodes(menuView(ctx("phone", ON))).some((n) => n.key === "menu-refresh"));
   await load();
   clearTreeCache();
-  assert.ok(tiles().includes("menu-refresh"), "the videoclub has no Reload button: the menu does");
-  assert.notDeepEqual(home(ctx("tv", ON)).body, tv.body, "the TV has its own (videoclub-tv.test.mjs)");
+  assert.notDeepEqual(home(ctx("tv", ON)).body, tv.body, "the file takes the rows' place");
 });
 
 // the file the Action writes, when it is at hand (never committed)

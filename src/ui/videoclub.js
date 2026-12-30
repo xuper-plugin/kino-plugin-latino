@@ -11,7 +11,7 @@ const W = 426, HERO_H = 392, NEON_H = 105; // 95 dp of sign and 10 of the 14 bef
 const BOX_W = 104, BOX_H = 156, GAP = 9;
 const SHELF_MAX = 16, BOXES = 118; // a sideways scroll draws all it holds: these keep the screen under Kino's 600 nodes
 /** The home's rows a shelf of the file already is, by the shelf's id. */
-const SAME = { "top10": "alquiladas", "lm-movies": "llegadas", "lm-series": "llegadas", "hs-latest": "llegadas", "g-accion-movie": "palomitas",
+export const SAME = { "top10": "alquiladas", "lm-movies": "llegadas", "lm-series": "llegadas", "hs-latest": "llegadas", "g-accion-movie": "palomitas",
   "g-comedia-movie": "risa", "g-animacion-movie": "ninos", "g-kids-tv": "ninos", "g-drama-tv": "maraton", "g-crimen-tv": "maraton" };
 /** On a tablet, or a phone on its side, the counter stays a phone wide, in the middle. */
 const PHONE = { fill: true, alignSelf: "center", maxWidth: { medium: 480, expanded: 480 } };
@@ -71,7 +71,7 @@ function page(hero, i, en) {
     ...(h.sticker ? [sticker(k, h, en)] : []),
     { type: "Column", key: "vcWatchBox-" + k, crossAxisAlignment: "center", positioned: { left: 0, right: 0, bottom: 0 }, children: [
       { type: "Row", key: "vcWatch-" + k, background: "primary", radius: "full", padding: { x: 24, y: 12 }, onTap: watchAction(c), children: [
-        { type: "Text", key: "vcWatchT-" + k, style: "h5", bold: true, maxLines: 1, ...twin(`▶ Ver ${cut(c.title)} en latino`, `▶ Watch ${cut(c.title)} in Latin Spanish`) }] }] },
+        { type: "Text", key: "vcWatchT-" + k, style: "h5", bold: true, maxLines: 1, ...(c.latin === false ? twin(`▶ Ver ${cut(c.title)}`, `▶ Watch ${cut(c.title)}`) : twin(`▶ Ver ${cut(c.title)} en latino`, `▶ Watch ${cut(c.title)} in Latin Spanish`)) }] }] },
   ] };
 }
 
@@ -129,16 +129,19 @@ function shelf(c, s, lang) {
   const sign = art ? img("vcSign-" + s.id, art[lang], lang ? s.titleEn : s.title, null, { w: 320, h: 48, fit: "contain", alignSelf: "start" })
     : { type: "Text", key: "vcSign-" + s.id, style: "h4", bold: true, padding: { top: 8, bottom: 8, start: sp(16 + c.insets.left), end: 16 }, ...twin(s.title, s.titleEn) };
   return { type: "Column", key: "vcShelf-" + s.id, crossAxisAlignment: "stretch", children: [
-    sign, strip(c, "vc-" + s.id, s.items, s.numbered), img("vcWood-" + s.id, VC_WOOD16, "", null, { h: 32 })] };
+    sign,
+    // a shelf made of one of the home's rows opens the whole row
+    ...(s.ref ? [{ type: "TextButton", key: "vcMore-" + s.id, alignSelf: "end", ...twin("Ver más", "See more", "labelText"), onPressed: { go: { browse: { ref: s.ref, title: s.title, titleEn: s.titleEn } } } }] : []),
+    strip(c, "vc-" + s.id, s.items, s.numbered), img("vcWood-" + s.id, VC_WOOD16, "", null, { h: 32 })] };
 }
 
 /** The file's shelves with the history first and, at the end, the home's rows none of them is. */
 export function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const rows = data ? data.rows : [];
   const have = new Set(vc.shelves.map((s) => s.id));
-  const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, items: r.items.filter((x) => x.poster) });
+  const own = (r) => ({ id: r.id, title: r.title, titleEn: r.titleEn || r.title, ...(r.ref ? { ref: r.ref } : {}), items: r.items.filter((x) => x.poster && !x.adult) });
   const seen = rows.filter((r) => r.id === "seen").map(own);
-  const left = rows.filter((r) => r.id !== "seen" && !have.has(SAME[r.id])).map(own);
+  const left = rows.filter((r) => r.id !== "seen" && !have.has(r.id) && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
   const per = Math.min(max, Math.floor(boxes / all.length));
   return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
@@ -146,9 +149,10 @@ export function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
 
 /**
  * The body of Inicio: the wall, its red glow and the page that scrolls over them. `data` is the home's (null while it loads), `pin`:
- * whether to invite, `tail`: what stands for the history while the home's data is not in.
+ * whether to invite, `tail`: what stands for the history while the home's data is not in. `blank`: with no `vc`, what goes
+ * under the sign (src/ui/videoclubHome.js).
  */
-export function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
+export function videoclubBody(ctx, vc, data, { pin = false, tail = [], blank } = {}) {
   const c = caps(ctx);
   const lang = ctx && ctx.lang === "en" ? 1 : 0;
   const padded = (key, children) => ({ type: "Column", key, gap: 16, crossAxisAlignment: "stretch",
@@ -163,11 +167,13 @@ export function videoclubBody(ctx, vc, data, { pin = false, tail = [] } = {}) {
     // the counter waited behind a hundred posters.
     { type: "ListView", key: "home-scroll", positioned: FILL, gap: 4, items: [
       centred(neon(c, lang)),
+      ...(blank ? blank({ centred, padded, dice }) : [
       centred(counter(vc.hero, lang === 1)),
       ...(pin || tail.length ? [padded("vcNotes", [...(pin ? [pinRow()] : []), ...tail])] : []),
       padded("vcDiceBox", [dice()]),
       ...shelvesOf(vc, data).map((s) => shelf(c, s, lang)),
       ...(data ? [padded("homeRows", [moodsNode()])] : []),
+      ]),
       { type: "Spacer", key: "homeEnd", h: snap(c.insets.bottom + 16) },
     ] },
   ];
