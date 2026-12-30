@@ -8,7 +8,7 @@ const REPO = "xuper-plugin/kino-plugin-latino";
 const KEY = "vc1";
 const AT_KEY = "vc1At";
 const STALE_MS = 3 * 60 * 60 * 1000;
-const MIN_HERO = 4, MAX_HERO = 6, MIN_SHELF = 6, MAX_SHELF = 16, MIN_SHELVES = 5, MAX_SHELVES = 12;
+const MAX_HERO = 6, MAX_SHELF = 16, MAX_SHELVES = 12;
 /** The kept copy's size limit in characters: kino.storage holds 256 KB for the whole plugin. */
 const MAX_COPY = 64000;
 let mem = null;
@@ -24,18 +24,18 @@ function card(c) {
   return { id: c.id, ref: c.ref, title: c.title, kind: c.kind, poster: c.poster, ...(year ? { year } : {}), ...(str(c.genre) ? { genre: c.genre } : {}) };
 }
 
-/** The file's content with the thresholds applied; null when it is not this file or it is too thin. */
+/** The file's content, cut to what is drawn; null when it is another shape or holds nothing. A thin one is completed from the rows (src/ui/videoclubRows.js). */
 export function cleanVideoclub(d) {
-  if (!d || d.v !== 1) return null;
-  const hero = list(d.hero).map((h) => {
+  if (!d || d.v !== 1 || !Array.isArray(d.hero) || !Array.isArray(d.shelves)) return null;
+  const hero = d.hero.map((h) => {
     const c = card(h && h.card);
     return c && { card: c, sticker: str(h.sticker), stickerEn: str(h.stickerEn) || str(h.sticker) };
   }).filter(Boolean).slice(0, MAX_HERO);
-  const shelves = list(d.shelves).map((s) => (s && /^[A-Za-z0-9_-]{1,40}$/.test(s.id) && str(s.title)
+  const shelves = d.shelves.map((s) => (s && /^[A-Za-z0-9_-]{1,40}$/.test(s.id) && str(s.title)
     ? { id: s.id, title: s.title, titleEn: str(s.titleEn) || s.title, ...(str(s.tone) ? { tone: s.tone } : {}), ...(s.numbered === true ? { numbered: true } : {}),
       items: list(s.items).map(card).filter(Boolean).slice(0, MAX_SHELF) } : null))
-    .filter((s) => s && s.items.length >= MIN_SHELF).slice(0, MAX_SHELVES);
-  if (hero.length < MIN_HERO || shelves.length < MIN_SHELVES) return null;
+    .filter((s) => s && s.items.length).slice(0, MAX_SHELVES);
+  if (!hero.length && !shelves.length) return null;
   return { v: 1, at: Number(d.at) || 0, hero, shelves };
 }
 
@@ -46,16 +46,17 @@ export function readVideoclub() {
   return mem;
 }
 
-/** Whether the file should be asked for: never downloaded, or more than 3 h ago. */
+/** Whether the file should be asked for: no copy that can be read, or one asked for more than 3 h ago. */
 export function videoclubStale(now = Date.now()) {
-  try { const at = Number(getKino().storage.get(AT_KEY)) || 0; return now - at > STALE_MS || at > now; } catch { return false; }
+  try { if (!readVideoclub()) return true; const at = Number(getKino().storage.get(AT_KEY)) || 0; return now - at > STALE_MS || at > now; } catch { return false; }
 }
 
-/** The copy to store: fewer titles per shelf until it fits. */
+/** The copy to store: fewer titles per shelf, then fewer shelves, until it fits; "" when not even the hero does. */
 function copyOf(d) {
-  let text = "";
-  for (const n of [MAX_SHELF, 12, 8, MIN_SHELF]) {
-    text = JSON.stringify({ ...d, shelves: d.shelves.map((s) => ({ ...s, items: s.items.slice(0, n) })) });
+  const cuts = [MAX_SHELF, 12, 8, 6, 4, 2, 1].map((n) => [n, d.shelves.length]);
+  for (let k = d.shelves.length - 1; k >= 0; k--) cuts.push([1, k]);
+  for (const [n, k] of cuts) {
+    const text = JSON.stringify({ ...d, shelves: d.shelves.slice(0, k).map((s) => ({ ...s, items: s.items.slice(0, n) })) });
     if (text.length <= MAX_COPY) return text;
   }
   return "";
@@ -74,8 +75,8 @@ export async function ensureVideoclub(budgetMs = SNAPSHOT_TIMEOUT_MS) {
     if (d) {
       mem = d;
       const text = copyOf(d);
-      if (text) kino.storage.set(KEY, text);
-      kino.storage.set(AT_KEY, String(Date.now()));
+      // not kept: no date either, so it is asked for again
+      if (text) { kino.storage.set(KEY, text); kino.storage.set(AT_KEY, String(Date.now())); }
     }
   } catch (e) { try { kino.log("[latino]", "videoclub failed", (e && (e.code || e.message)) || "error"); } catch { /* no log */ } }
   return readVideoclub();

@@ -24,7 +24,6 @@ const TABS = [["inicio", "home"], ["peliculas", "m"], ["series", "s"]]; // snaps
 const ROWS_MAX = 10; // rows of a tab besides the Top 10 (a TV card is a node: the tree stays well under Kino's 600)
 const ITEMS_MAX = 12; // titles of a row
 const FRESH_MAX = 8;
-const KEEP_TTL_MS = 7 * 24 * 3600 * 1000;
 // limits.loadMs: one budget for the whole load: Kino cuts an event at 20 s, and a cut load would never reach the Retry banner
 const LIVE_MIN_MS = 3000; // the live section page is not tried with less than this left
 /** The kept copy's size limit in UTF-8 BYTES (kino.storage holds 256 KB for the whole plugin; cards are kept once, by id). */
@@ -173,7 +172,7 @@ export async function loadHome({ force = false } = {}) {
   return data;
 }
 
-/** [data] in memory and as the kept copy (kept with a TTL, cut to fewer rows and marked `partial` when it is over the limit). */
+/** [data] in memory and as the kept copy (never dropped for its age, cut to fewer rows and marked `partial` when it is over the limit). */
 function keep(data) {
   memo = data;
   const kino = getKino();
@@ -185,7 +184,7 @@ function keep(data) {
     }
     if (utf8(text) <= limits.maxBytes) {
       for (const k of OLD_STD_KEYS) kino.storage.remove(k);
-      kino.storage.set(KEY, text, { ttlMs: KEEP_TTL_MS });
+      kino.storage.set(KEY, text);
     }
   } catch { /* no storage: the copy in memory is all there is */ }
 }
