@@ -4592,7 +4592,7 @@ async function ensureVideoclub(budgetMs = SNAPSHOT_TIMEOUT_MS) {
     const o = await within(kino2, run(), ms, null);
     if (o.e) throw o.e;
     const d = o.late ? null : o.v;
-    if (d) {
+    if (d && (d.shelves.length || !(readVideoclub() || d).shelves.length)) {
       mem = d;
       const text6 = copyOf(d);
       if (text6) {
@@ -4618,6 +4618,7 @@ var BOX_H = 156;
 var GAP = 9;
 var SHELF_MAX = 16;
 var BOXES = 118;
+var TOP = 10;
 var SAME = {
   "top10": "alquiladas",
   "lm-movies": "llegadas",
@@ -4743,7 +4744,9 @@ function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const left = rows3.filter((r) => r.id !== "seen" && !have.has(r.id) && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
   const per = Math.min(max, Math.floor(boxes / all.length));
-  return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
+  const tops = all.filter((s) => s.numbered);
+  const rest = Math.floor((boxes - tops.reduce((n, s) => n + Math.min(TOP, s.items.length), 0)) / Math.max(1, all.length - tops.length));
+  return all.map((s) => ({ ...s, items: s.items.slice(0, s.numbered ? Math.max(per, TOP) : Math.min(per, rest)) }));
 }
 function videoclubBody(ctx, vc, data, { pin = false, tail = [], blank } = {}) {
   const c = caps(ctx);
@@ -5006,6 +5009,10 @@ function videoclubFromRows(data) {
   }).filter((s) => s.items.length);
   const byId = new Map([...data.fresh || [], ...data.rows.flatMap((r) => r.items)].map((c) => [c.id, c]));
   let hero2 = heroSlides(data).map((s) => boxOf(data, byId.get(s.id))).filter(Boolean);
+  for (const c of trendingOf(data)) {
+    const b = hero2.length < MIN_HERO && !hero2.some((h) => h.id === c.id) && boxOf(data, c);
+    if (b) hero2.push(b);
+  }
   if (!hero2.length) hero2 = [...shelves[0] ? shelves[0].items : [], ...data.rows.flatMap((r) => r.items.map((c) => boxOf(data, c)).filter(Boolean))].slice(0, 1);
   return hero2.length ? { v: 1, at: data.at, hero: hero2.slice(0, MAX_HERO3).map(page4), shelves } : null;
 }

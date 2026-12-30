@@ -1,6 +1,6 @@
 // "El videoclub del barrio" made from the home's rows (src/data/home.js), for when videoclub.json is not there, and what completes a
 // thin one. Pure, except for videoclubDesign, which reads the kept file.
-import { heroSlides } from "./hero.js";
+import { heroSlides, trendingOf } from "./hero.js";
 import { SAME } from "./videoclub.js";
 import { readVideoclub } from "../data/videoclub.js";
 
@@ -30,6 +30,8 @@ export function videoclubFromRows(data) {
   }).filter((s) => s.items.length);
   const byId = new Map([...(data.fresh || []), ...data.rows.flatMap((r) => r.items)].map((c) => [c.id, c]));
   let hero = heroSlides(data).map((s) => boxOf(data, byId.get(s.id))).filter(Boolean);
+  // a short history would leave one poster on the counter three times over
+  for (const c of trendingOf(data)) { const b = hero.length < MIN_HERO && !hero.some((h) => h.id === c.id) && boxOf(data, c); if (b) hero.push(b); }
   if (!hero.length) hero = [...(shelves[0] ? shelves[0].items : []), ...data.rows.flatMap((r) => r.items.map((c) => boxOf(data, c)).filter(Boolean))].slice(0, 1);
   return hero.length ? { v: 1, at: data.at, hero: hero.slice(0, MAX_HERO).map(page), shelves } : null;
 }

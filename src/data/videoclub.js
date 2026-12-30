@@ -72,7 +72,8 @@ export async function ensureVideoclub(budgetMs = SNAPSHOT_TIMEOUT_MS) {
     const o = await within(kino, run(), ms, null);
     if (o.e) throw o.e;
     const d = o.late ? null : o.v;
-    if (d) {
+    // a file with no shelves never takes the place of a copy that has them
+    if (d && (d.shelves.length || !(readVideoclub() || d).shelves.length)) {
       mem = d;
       const text = copyOf(d);
       // not kept: no date either, so it is asked for again

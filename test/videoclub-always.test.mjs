@@ -216,7 +216,25 @@ test("the fullest page: history of 20, pin invite, Telegram button, 590 nodes at
       assert.equal(readHome().rows.find((r) => r.id === "seen").items.length, 20, "history of 20");
       const t = await draw(device, lang, state);
       if (device === "phone") assert.ok(find(t, "home-pin") && t.floatingActionButton, where);
+      const top = find(t, device === "tv" ? "tvVc-alquiladas-row" : "vc-alquiladas-row");
+      assert.equal(nodes(top).filter((n) => n.type === "Image" && /-n$/.test(n.key)).length, 10, where + ": the ten most watched");
       console.log(`fullest ${where} ${vc ? "file" : "rows"}: ${isDesign(t, device, where)} nodes`);
     })();
   }
+});
+
+test("one title in the history: the counter is completed from the Top 10, no repeats", () => {
+  const data = full({ rows: [row("seen", "Seguir viendo", [card(3)]), row("top10", "Top 10", movies(1, 6))] });
+  assert.deepEqual(videoclubFromRows(data).hero.map((h) => h.card.id), ["c3", "c1", "c2", "c4"]);
+});
+
+test("a file with no shelves does not take the place of a copy that has them", async () => {
+  const bare = file({ at: 2000, shelves: [] });
+  const { kino } = use({ vc: bare, store: { vc1: JSON.stringify(cleanVideoclub(file())), vc1At: "1" } });
+  assert.equal((await ensureVideoclub()).shelves.length, 11);
+  assert.equal(JSON.parse(kino.storage.get("vc1")).shelves.length, 11);
+  assert.equal(videoclubStale(), true, "asked again");
+  fresh();
+  use({ vc: bare });
+  assert.equal((await ensureVideoclub()).at, 2000, "with nothing better it is used");
 });

@@ -9,7 +9,7 @@ import { VC_CLEAR, VC_WALL, VC_GLOW, VC_WOOD16, VC_WOOD20, VC_SPINE, VC_BOX_GLOW
 
 const W = 426, HERO_H = 392, NEON_H = 105; // 95 dp of sign and 10 of the 14 before the counter (the page gap is 4)
 const BOX_W = 104, BOX_H = 156, GAP = 9;
-const SHELF_MAX = 16, BOXES = 118; // a sideways scroll draws all it holds: these keep the screen under Kino's 600 nodes
+const SHELF_MAX = 16, BOXES = 118, TOP = 10; // a sideways scroll draws all it holds: these keep the screen under Kino's 600 nodes
 /** The home's rows a shelf of the file already is, by the shelf's id. */
 export const SAME = { "top10": "alquiladas", "lm-movies": "llegadas", "lm-series": "llegadas", "hs-latest": "llegadas", "g-accion-movie": "palomitas",
   "g-comedia-movie": "risa", "g-animacion-movie": "ninos", "g-kids-tv": "ninos", "g-drama-tv": "maraton", "g-crimen-tv": "maraton" };
@@ -144,7 +144,10 @@ export function shelvesOf(vc, data, { max = SHELF_MAX, boxes = BOXES } = {}) {
   const left = rows.filter((r) => r.id !== "seen" && !have.has(r.id) && !have.has(SAME[r.id])).map(own);
   const all = [...seen, ...vc.shelves, ...left].filter((s) => s.items.length);
   const per = Math.min(max, Math.floor(boxes / all.length));
-  return all.map((s) => ({ ...s, items: s.items.slice(0, per) }));
+  // a numbered shelf always shows its ten; the others give up the room
+  const tops = all.filter((s) => s.numbered);
+  const rest = Math.floor((boxes - tops.reduce((n, s) => n + Math.min(TOP, s.items.length), 0)) / Math.max(1, all.length - tops.length));
+  return all.map((s) => ({ ...s, items: s.items.slice(0, s.numbered ? Math.max(per, TOP) : Math.min(per, rest)) }));
 }
 
 /**
