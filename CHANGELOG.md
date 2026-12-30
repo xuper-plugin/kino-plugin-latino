@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.1
+
+- The Home is always "El videoclub del barrio": it loads with its own shelves in grey, and with no `home/videoclub.json` (first run, a failed download) it is built from the Home's rows. With nothing to show, the same page with one sentence and "Reintentar". The plain Home is gone
+- The kept copy no longer expires and an empty file never replaces a good one; a copy too big to keep is asked for again instead of leaving the Home without it for 3 hours
+- "Ver más" on every shelf that comes from a row
+
 ## 2.9.0
 
 - New Home, "El videoclub del barrio", on the phone and on the TV: the neon sign, the counter with the most watched, wooden shelves (Las más vistas, Doblajes que no se olvidan, horror, kids, anime, the 90s, Korea...) and a dice that picks one for you. Its titles come from home/videoclub.json, written every 6 hours; without it, the Home as before
