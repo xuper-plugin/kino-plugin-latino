@@ -1,16 +1,19 @@
 # Kino plugin: Latino
 
 Películas y series en español latino, castellano o subtituladas, reunidas de varias fuentes en una sola
-pestaña de Kino (Inicio, Películas, Series y mosaicos por género). **Sin torrents**: solo enlaces de
+pantalla de Kino (Inicio, Películas, Series y mosaicos por género). **Sin torrents**: solo enlaces de
 reproducción directa.
 
 ## Instalar
 
-En Kino, Plugins ▸ Agregar plugin, y escribe:
+En Kino: **Plugins ▸ Agregar plugins ▸ +** (en la TV, **Ajustes ▸ Plugins ▸ +**), y escribe:
 
 ```
 xuper-plugin/kino-plugin-latino
 ```
+
+Necesita el plugin **Kino Resolver** (`xuper-plugin/kino-plugin-kino-resolver`), que abre los servidores de video: mientras falte,
+la pantalla muestra el botón para instalarlo y no reproduce nada.
 
 ## Fuentes
 
@@ -27,6 +30,7 @@ en el menú Servidor. Cuando ya hay copias de sobra, no se espera a las fuentes 
   final de la lista, no se descartan.
 - **Fuentes**: un interruptor para cada una de las siete primeras (Kino admite 12 ajustes por plugin);
   DeepFlix, PelisPlusHD, PelisPanda y TioPlus están siempre encendidas. Siempre debe quedar una encendida.
+- **Eventos deportivos en vivo**: muestra o esconde los partidos y canales deportivos de la pestaña En vivo.
 - **Filas en Inicio**: muestra o esconde los estrenos de Latino en el Inicio de Kino.
 - **Estado**: cada fuente dice si respondió en su última consulta. "Probar fuentes ahora" las consulta con
   un título de prueba, "Borrar caché" olvida las listas guardadas y "Restablecer preferencias" vuelve a los
@@ -46,15 +50,14 @@ Desde 1.1.0, mientras ves un título, el botón Latino del reproductor abre un p
   plugin hasta que lo restablezcas.
 - **Si falla**: pistas cuando la copia no carga y un aviso para reportar una copia mala.
 
-**Requiere Kino 0.9.55 o más reciente** (apiVersion 9). Con Kino 0.9.54 o anterior, una instalación nueva de la 1.1.0 es rechazada; solo quien ya lo tenía
-instalado se queda en la versión 1.0.3. En Preferencias también hay interruptores "Evitar <servidor>":
+**Requiere Kino 0.9.93 o más reciente** (apiVersion 31). En Preferencias también hay interruptores "Evitar <servidor>":
 pasan ese servidor al final de la lista, sin borrarlo.
 
 ### Player panel (English)
 
 Since 1.1.0 the player's Latino button opens a panel with five tabs: This copy, Summary, Availability,
 Preferences and If it fails. Preferences changed in the panel are stored by the plugin and win over the
-plugin settings until reset. **It needs Kino 0.9.55 or newer** (apiVersion 9); On Kino 0.9.54 or older a fresh install of 1.1.0 is refused; only existing installs stay on 1.0.3.
+plugin settings until reset. **It needs Kino 0.9.93 or newer** (apiVersion 31).
 Preferences also has "Avoid <server>" toggles that move a server to the end of the list.
 
 ## Desarrollo
