@@ -67,7 +67,7 @@ test("«Ver más» is the last card of a row that has a ref: https art, go.brows
   assert.equal(more.type, "titleCard");
   assert.match(more.item.poster, /^https:\/\/raw\.githubusercontent\.com\/xuper-plugin\/kino-plugin-latino\/main\/assets\/more-poster\.png$/);
   assert.match(more.item.backdrop, /^https:\/\/raw\.githubusercontent\.com\/xuper-plugin\/kino-plugin-latino\/main\/assets\/more-backdrop\.png$/);
-  assert.deepEqual(more.onTap, { go: { browse: { ref: "latest:lamovie:movie", title: "Estrenos en latino", titleEn: "Estrenos en latino" } } });
+  assert.deepEqual(more.onTap, { ui: [{ focus: "rail-lm-movies-more" }], go: { browse: { ref: "latest:lamovie:movie", title: "Estrenos en latino", titleEn: "Estrenos en latino" } } });
   const scroll = all.find((n) => n.key === "rail-lm-movies-row");
   assert.equal(scroll.children[scroll.children.length - 1], more, "the last card of its row");
   assert.ok(!all.some((n) => n.key === "rail-seen-more"), "history has no ref, so no «Ver más»");
@@ -128,4 +128,20 @@ test("localIds reads the loaded snapshot: by ref, and m:<tmdb> / s:<tmdb> by tmd
   assert.deepEqual(localIds("m:603"), { imdb: "tt0133093", tmdb: 603 });
   assert.equal(calls.length, n, "no request");
   assert.ok(readHome());
+});
+
+// Kino puts the focus back on the key `onTap.ui` recorded: without it, Back from a title lands on the first card of the Top 10.
+test("on the TV every card and tile of the rows records its own key before its go", () => {
+  for (const caps of [ON, ["focusDetails"]]) {
+    const tree = rowsTv(ctx("tv", caps), full());
+    const list = nodes(tree).find((n) => n.key === "tvRows");
+    const go = nodes(list).filter((n) => n.type === "titleCard" || (n.onTap && n.onTap.go));
+    for (const part of [/^rail-.*-more$/, /^rail-(?!.*-more$)/, /^top-/, /^mood-/]) assert.ok(go.some((n) => part.test(n.key)), String(part));
+    for (const n of go) assert.deepEqual([n.onTap && n.onTap.ui, !!(n.onTap && n.onTap.go)], [[{ focus: n.key }], true], n.key);
+    const one = go.find((n) => n.type === "titleCard" && !n.key.endsWith("-more"));
+    assert.deepEqual(one.onTap.go, { title: { ref: one.item.ref, kind: one.item.kind, id: one.item.id, title: one.item.title } });
+    const r = check(tree);
+    assert.deepEqual(r.dropped, []);
+    assert.ok(countNodes(r.tree) <= 560, "nodes " + countNodes(r.tree));
+  }
 });
