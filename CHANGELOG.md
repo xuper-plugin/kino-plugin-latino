@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.2
+
+- On the TV, back from a title opened in Películas, Series or any other row page returns to the card that opened it, not to the first one; the same for "Ver más", the top 10 and the moods
+
 ## 2.9.1
 
 - The Home is always "El videoclub del barrio": it loads with its own shelves in grey, and with no `home/videoclub.json` (first run, a failed download) it is built from the Home's rows. With nothing to show, the same page with one sentence and "Reintentar". The plain Home is gone
