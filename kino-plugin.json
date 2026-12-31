@@ -32,6 +32,7 @@
   },
   "entry": "plugin.js",
   "icon": "icon.png",
+  "screenshots": ["previews/1.jpg", "previews/2.jpg", "previews/3.jpg", "previews/4.jpg"],
   "description": "Películas y series en español latino, castellano o subtituladas desde varias fuentes, y una lista de canales de eventos deportivos en vivo",
   "author": "xuper-plugin",
   "homepage": "https://github.com/xuper-plugin/kino-plugin-latino",
